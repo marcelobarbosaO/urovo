@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>WebViewCommunication</title>
+
+<script type="text/javascript">
+/*<![CDATA[*/
+
+function resultDigitalBiometrics(jsonData) {
+    var component = document.getElementById("input");
+    const obj = JSON.parse(jsonData);
+	component.value = component.value + "Result: " + obj.cStat + " | " + obj.xMotivo + " | " + obj.perfil + "\n";
+}
+
+function resultFacialBiometrics(jsonData) {
+    var component = document.getElementById("input");
+    const obj = JSON.parse(jsonData);
+	component.value = component.value + "Result: " + obj.codigo + " | " + obj.mensagem + "\n";
+}
+
+function resultBarcodeScanner(result) {
+	var component = document.getElementById("input");
+	component.value = component.value + "Result: " + result + "\n";
+}
+
+function positiveCallback() {
+	var component = document.getElementById("input");
+	component.value = component.value + "positiveCallback()\n";
+}
+
+function negativeCallback() {
+	var component = document.getElementById("input");
+	component.value = component.value + "negativeCallback()\n";
+}
+
+function fnTestCallback1() {
+	var component = document.getElementById("input");
+	component.value = component.value + "fnTestCallback1()\n";
+}
+
+function fnTestCallback2() {
+	var component = document.getElementById("input");
+	component.value = component.value + "fnTestCallback2()\n";
+}
+
+function resultCheckAppVersion(result) {
+	var component = document.getElementById("input");
+	component.value = component.value + "Versão do App: " + result + "\n";
+}
+
+/*]]>*/
+
+function initDigitalBioOperador() {
+    var obj = {
+        cdPessoaHap : 88449696,
+        nome: 'Geovane da Silva',
+        dedo: 2,
+        perfil: 'Operador'
+    };
+
+    var str = JSON.stringify(obj);
+    interface.initDigitalBiometrics(str)
+}
+
+function initDigitalBioPaciente() {
+    var obj = {
+        cdPessoaHap: 88449696,
+        nome: 'Elias de Oliveira',
+        dedo: 2,
+        perfil: ''
+    };
+
+    var str = JSON.stringify(obj);
+    interface.initDigitalBiometrics(str)
+}
+
+function initFacialBiometrics() {
+    var obj = {
+        cdPessoaHap: 5432987,
+        isLiveness: "S",
+        nomeApp: "Android APEX",
+    };
+
+    var str = JSON.stringify(obj);
+    interface.initFacialBiometrics(str)
+}
+
+function initCheckNewVersionApk() {
+    var request_body = {
+        version: 1,
+        url: "https://#"
+    };
+
+    var str_json = JSON.stringify(request_body);
+    interface.initCheckNewVersionApk(str_json)
+}
+
+</script>
+</head>
+<body>
+
+<!--<a href="happvida://toast/">Custom protocol URL</a>-->
+
+<ul>
+    <li><a href="#void" onclick="initCheckNewVersionApk();">Verificar Atualizações</a></li><br />
+    <li><a href="#void" onclick="interface.checkAppVersion();">Check App Version</a></li>
+
+    <li><a href="#void" onclick="interface.deleteRecursiveCache();">Limpar Cache</a></li>
+    <li><a href="#void" onclick="interface.alert('Novo titulo', 'Simple Alert');">Simple Alert</a></li>
+    <li><a href="#void" onclick="interface.toast('Toast');">Toast</a></li>
+    <li><a href="#void" onclick="interface.alertWithAction('Novo titulo', 'AlertWithAction', 'positiveCallback()', 'negativeCallback()');">AlertWithAction</a></li>
+    <li><a href="#void" onclick="interface.alertWithAction('Novo titulo', 'AlertWithAction', 'positiveCallback()', null);">NegativeCallback (NULL)</a></li>
+    <li><a href="#void" onclick="interface.customAlertWithAction('Lorem', 'Ipsum', 'fnTestCallback1()');">CustomAlertWithAction 1</a></li>
+    <li><a href="#void" onclick="interface.customAlertWithAction(null, 'Ipsum', 'fnTestCallback2()');">CustomAlertWithAction 2</a></li>
+    <li><button onclick="initDigitalBioOperador()">Biometria Digital (Operador)</button></li>
+    <li><button onclick="initDigitalBioPaciente()">Biometria Digital</button></li>
+    <li><button onclick="interface.initBarcodeScanner()">Barcode Scanner</button></li>
+    <li><button onclick="initFacialBiometrics()">Biometria Facial</button></li>
+    <li><button onclick="window.alert('Alert do WebChromeClient!');">Alert do WebChromeClient</button></li>
+    <li><button onclick="window.confirm('Confirm do WebChromeClient!');">Confirm do WebChromeClient</button></li>
+    <li><button onclick="window.prompt('Prompt do WebChromeClient','Default Text');">Prompt do WebChromeClient</button></li>
+</ul>
+
+<p><textarea rows="15" cols="30" id="input"></textarea></p>
+</body>
+</html>
