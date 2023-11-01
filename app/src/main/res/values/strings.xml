@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Hotelaria 2.0 DEV</string>
+    <string name="app_name">Hotelaria 2.0</string>
     <string name="button_title">Call JS function</string>
     <string name="button_title_with_return">Get JS return value</string>
     <string name="menu_settings">Settings</string>

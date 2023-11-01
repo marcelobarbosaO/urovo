@@ -30,7 +30,6 @@ import org.json.JSONException
 import org.json.JSONObject
 import java.io.File
 
-
 class MainActivity : AppCompatActivity() {
 
     companion object {
@@ -138,7 +137,7 @@ class MainActivity : AppCompatActivity() {
         webView?.addJavascriptInterface(JavaScriptInterface(), "interface")
 
         // Load the example html file to the WebView
-        urlBase = Settings.URL_BASE_WEBVIEW
+        urlBase = Settings.ENV.getUrlBaseWebView()
         webView?.loadUrl(urlBase!!)
 
         // Habilita a aceleração de hardware para a WebView

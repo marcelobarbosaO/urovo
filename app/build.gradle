@@ -6,37 +6,67 @@ plugins {
     // id 'dagger.hilt.android.plugin'
 }
 
+
 android {
+    flavorDimensions "environment"
     compileSdk 30
     buildToolsVersion '30.0.3'
 
     defaultConfig {
-        applicationId "br.com.hapvida.wvhotelaria.dev"
+        applicationId "br.com.hapvida.wvhotelaria"
         minSdk 21
         targetSdk 30
         multiDexEnabled true
-        versionCode 5
+        versionCode 1
         versionName "2.2.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    buildTypes {
-        def baseTokenType = '"token"'
-        // def authTokenRelease = '"AUTH_TOKEN_R"'
-        // def authTokenDebug = '"AUTH_TOKEN_D"'
-
+    signingConfigs {
         release {
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            storeFile file('../keystore/happ-release-key.keystore')
+            storePassword 'HappShi5IJ9a'
+            keyAlias 'keyHapp1'
+            keyPassword 'HappOah2eiHu'
+        }
+    }
 
-            // buildConfigField("String", "TOKEN_TYPE", baseTokenType)
-            // buildConfigField("String", "AUTH_TOKEN", authTokenRelease)
+    buildTypes {
+        debug {
+            // code
         }
 
-        debug {
-            // buildConfigField("String", "TOKEN_TYPE", baseTokenType)
-            // buildConfigField("String", "AUTH_TOKEN", authTokenDebug)
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    productFlavors {
+        dev {
+            dimension "environment"
+            applicationIdSuffix ".dev"
+            buildConfigField "String", "DATASOURCER", "\"HOSPDESE\""
+            archivesBaseName = "apex-hotelaria"
+        }
+        hml {
+            dimension "environment"
+            applicationIdSuffix ".hml"
+            buildConfigField "String", "DATASOURCER", "\"HOSPHOMO\""
+            archivesBaseName = "apex-hotelaria"
+        }
+        prod {
+            dimension "environment"
+            buildConfigField "String", "DATASOURCER", "\"HOSPPROD\""
+            archivesBaseName = "apex-hotelaria"
+        }
+        ppsc {
+            dimension "environment"
+            applicationIdSuffix ".psc"
+            buildConfigField "String", "DATASOURCER", "\"HOSPPSC\""
+            archivesBaseName = "apex-hotelaria"
         }
     }
 
@@ -55,6 +85,7 @@ android {
 
     buildFeatures {
         viewBinding = true
+        buildConfig = true
     }
 
     kapt {
