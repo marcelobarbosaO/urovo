@@ -4,10 +4,12 @@
 
 Você pode usar o comando Gradle para compilar as diferentes versões do aplicativo. Por exemplo, para compilar a versão "dev", você pode usar: **./gradlew assembleDevRelease**
 
+__Segue os demais comandos para gerar os **builds** de cada ambiente (Dev, Hml, Prod e PSC):__
+
 #### HOSPDES
 
 ```bash
-  ./gradlew assembleDevRelease
+$ ./gradlew assembleDevRelease
 ```
 
 **Build de saida em:** /app/build/outputs/apk/dev/release/apex-hotelaria-dev-release.apk
@@ -15,23 +17,23 @@ Você pode usar o comando Gradle para compilar as diferentes versões do aplicat
 #### HOSPHOMO
 
 ```bash
-  ./gradlew assembleHmlRelease
+$ ./gradlew assembleHmlRelease
 ```
 
-**Build de saida em:** /app/build/outputs/apk/dev/release/apex-hotelaria-hml-release.apk
+**Build de saida em:** /app/build/outputs/apk/hml/release/apex-hotelaria-hml-release.apk
 
 #### HOSPPROD
 
 ```bash
-  ./gradlew assembleProdRelease
+$ ./gradlew assembleProdRelease
 ```
 
-**Build de saida em:** /app/build/outputs/apk/dev/release/apex-hotelaria-prod-release.apk
+**Build de saida em:** /app/build/outputs/apk/prod/release/apex-hotelaria-prod-release.apk
 
 #### HOSPPSC
 
 ```bash
-  ./gradlew assemblePpscRelease
+$ ./gradlew assemblePpscRelease
 ```
 
-**Build de saida em:** /app/build/outputs/apk/dev/release/apex-hotelaria-ppsc-release.apk
+**Build de saida em:** /app/build/outputs/apk/ppsc/release/apex-hotelaria-ppsc-release.apk
