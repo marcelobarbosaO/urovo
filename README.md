@@ -1,10 +1,8 @@
 # Hotelaria - WebbView Hospitalar 2.0
 
-### Compilação Automatizada
+Compilação Automatizada do Projeto: Você pode usar o comando Gradle para compilar as diferentes versões do aplicativo. Por exemplo, para compilar a versão "dev", você pode usar: **./gradlew assembleDevRelease**
 
-Você pode usar o comando Gradle para compilar as diferentes versões do aplicativo. Por exemplo, para compilar a versão "dev", você pode usar: **./gradlew assembleDevRelease**
-
-__Segue os demais comandos para gerar os **builds** de cada ambiente (Dev, Hml, Prod e PSC):__
+Segue os demais comandos para gerar os **builds** de cada ambiente (Dev, Hml, Prod e PSC):
 
 #### HOSPDES
 
@@ -37,3 +35,5 @@ $ ./gradlew assemblePpscRelease
 ```
 
 **Build de saida em:** /app/build/outputs/apk/ppsc/release/apex-hotelaria-ppsc-release.apk
+
+...
