@@ -37,3 +37,27 @@ $ ./gradlew assemblePpscRelease
 **Build de saida em:** /app/build/outputs/apk/ppsc/release/apex-hotelaria-ppsc-release.apk
 
 ...
+
+### Interface para verificar uma Nova Versão
+
+Esse processo compara o Version Code atual do aplicativo com a última versão parametrizado na TB_PROPRIEDADE.
+
+```javascript
+function initCheckNewVersionApk() {
+    var request_body = {
+        version: 2,
+        url: "https://www...apex-hotelaria-dev-release.apk"
+    };
+
+    var str_json = JSON.stringify(request_body);
+    interface.initCheckNewVersionApk(str_json)
+}
+```
+
+### Chaves das PROPRIEDADES
+
+#### HOSPDES, HOSPHOMO, HOSPPROD e PSC
+
+APEX_APK_UPDATE_GLOBA = "S ou N"
+APEX_APK_HOTEL_VCODE = 1
+APEX_APK_HOTEL_URL = "https://..."
