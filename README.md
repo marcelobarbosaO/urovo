@@ -40,7 +40,7 @@ $ ./gradlew assemblePpscRelease
 
 ### Interface para verificar uma Nova Versão
 
-Esse processo compara o Version Code atual do aplicativo com a última versão parametrizado na TB_PROPRIEDADE e caso o valor parametrizado seja maior será apresentado um alert para DOWNLOAD.
+Este procedimento compara o Version Code atual do aplicativo com o valor mais recente parametrizado na tabela TB_PROPRIEDADE. Se o número definido em APEX_APK_HOTEL_VCODE for superior, um alerta será exibido para iniciar o processo de download.
 
 ```javascript
 function initCheckNewVersionApk() {
@@ -54,9 +54,7 @@ function initCheckNewVersionApk() {
 }
 ```
 
-### Chaves das PROPRIEDADES
-
-#### HOSPDES, HOSPHOMO, HOSPPROD e PSC
+### Chaves das Propriedades: HOSPDES, HOSPHOMO, HOSPPROD e PSC
 
 - APEX_APK_UPDATE_GLOBA = "S ou N"
 - APEX_APK_HOTEL_VCODE = 1
