@@ -40,7 +40,7 @@ $ ./gradlew assemblePpscRelease
 
 ### Interface para verificar uma Nova Versão
 
-Esse processo compara o Version Code atual do aplicativo com a última versão parametrizado na TB_PROPRIEDADE e caso o valor parametrizado seja maior será apresentado um modal para DOWNLOAD.
+Esse processo compara o Version Code atual do aplicativo com a última versão parametrizado na TB_PROPRIEDADE e caso o valor parametrizado seja maior será apresentado um alert para DOWNLOAD.
 
 ```javascript
 function initCheckNewVersionApk() {
