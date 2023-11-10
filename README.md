@@ -36,7 +36,6 @@ $ ./gradlew assemblePpscRelease
 
 **Build de saida em:** /app/build/outputs/apk/ppsc/release/apex-hotelaria-ppsc-release.apk
 
-...
 
 ### Interface para verificar uma Nova Versão
 
@@ -59,3 +58,5 @@ function initCheckNewVersionApk() {
 - APEX_APK_UPDATE_GLOBA = "S ou N"
 - APEX_APK_HOTEL_VCODE = 1
 - APEX_APK_HOTEL_URL = "https://..."
+
+### ...
