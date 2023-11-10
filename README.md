@@ -58,6 +58,6 @@ function initCheckNewVersionApk() {
 
 #### HOSPDES, HOSPHOMO, HOSPPROD e PSC
 
-APEX_APK_UPDATE_GLOBA = "S ou N"
-APEX_APK_HOTEL_VCODE = 1
-APEX_APK_HOTEL_URL = "https://..."
+- APEX_APK_UPDATE_GLOBA = "S ou N"
+- APEX_APK_HOTEL_VCODE = 1
+- APEX_APK_HOTEL_URL = "https://..."
