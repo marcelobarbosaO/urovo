@@ -4,13 +4,21 @@ Compilação Automatizada do Projeto: Você pode usar o comando Gradle para comp
 
 Segue os demais comandos para gerar os **builds** de cada ambiente (Dev, Hml, Prod e PSC):
 
+#### ALL
+
+```bash
+$ ./gradlew assembleRelease
+```
+
+**Build de saida em:** /app/build/outputs/apk/\[dev, hml, prod, ppsc\]/release/apex-hotelaria-\[dev, hml, prod, ppsc\]-release.apk
+
 #### HOSPDES
 
 ```bash
 $ ./gradlew assembleDevRelease
 ```
 
-**Build de saida em:** /app/build/outputs/apk/dev/release/apex-hotelaria-dev-release.apk
+**Build de saida em:** /app/build/outputs/apk/dev/release/apex-hotelaria-dev-release.apk 
 
 #### HOSPHOMO
 
