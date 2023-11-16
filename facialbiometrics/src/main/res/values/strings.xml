@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Facial Biometrics</string>
+    <string name="take_photo">Take photo</string>
+    <string name="take_photo_overlay">Take photo with overlay</string>
+    <string name="keep_subject_within_square">keep subject within square</string>
+    <string name="position_your_face_in_the_oval">Posicione o rosto do paciente na forma oval.</string>
+    <string name="capture_button_alt">Capture</string>
+    <string name="switch_camera_button_alt">Switch camera</string>
+    <string name="back_button_alt">Back</string>
+    <string name="delete_button_alt">Delete</string>
+</resources>

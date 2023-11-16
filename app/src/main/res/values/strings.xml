@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">Hotelaria 2.0</string>
+    <string name="button_title">Call JS function</string>
+    <string name="button_title_with_return">Get JS return value</string>
+    <string name="menu_settings">Settings</string>
+    <string name="perfil_biometria">BIOMETRIA DIGITAL</string>
+    <string name="nome">Nome</string>
+    <string name="informacao_indicativa_dedo">Coloque o dedo indicado na imagem abaixo no leitor:</string>
+    <string name="leitor_nao_identificado">Leitor não identificado</string>
+    <string name="carregar">Carregar</string>
+    <string name="biometria_facial">BIOMETRIA FACIAL</string>
+    <string name="descricao_uso_biometria_facial">Posicione o rosto do paciente conforme a imagem apresentada para validar a Biometria Facial.</string>
+    <string name="cancelar">Cancelar</string>
+    <string name="tirar_foto">Tirar Foto</string>
+    <string name="validar_facial">Validar Facial</string>
+</resources>

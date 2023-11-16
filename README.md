@@ -1,20 +1,70 @@
-# Introduction 
-TODO: Give a short introduction of your project. Let this section explain the objectives or the motivation behind this project. 
+# Hotelaria - WebbView Hospitalar 2.0
 
-# Getting Started
-TODO: Guide users through getting your code up and running on their own system. In this section you can talk about:
-1.	Installation process
-2.	Software dependencies
-3.	Latest releases
-4.	API references
+Compilação Automatizada do Projeto: Você pode usar o comando Gradle para compilar as diferentes versões do aplicativo. Por exemplo, para compilar a versão "dev", você pode usar: **./gradlew assembleDevRelease**
 
-# Build and Test
-TODO: Describe and show how to build your code and run the tests. 
+Segue os demais comandos para gerar os **builds** de cada ambiente (Dev, Hml, Prod e PSC):
 
-# Contribute
-TODO: Explain how other users and developers can contribute to make your code better. 
+#### ALL
 
-If you want to learn more about creating good readme files then refer the following [guidelines](https://docs.microsoft.com/en-us/azure/devops/repos/git/create-a-readme?view=azure-devops). You can also seek inspiration from the below readme files:
-- [ASP.NET Core](https://github.com/aspnet/Home)
-- [Visual Studio Code](https://github.com/Microsoft/vscode)
-- [Chakra Core](https://github.com/Microsoft/ChakraCore)
+```bash
+$ ./gradlew assembleRelease
+```
+
+**Build de saida em:** /app/build/outputs/apk/\[dev, hml, prod, ppsc\]/release/apex-hotelaria-\[dev, hml, prod, ppsc\]-release.apk
+
+#### HOSPDES
+
+```bash
+$ ./gradlew assembleDevRelease
+```
+
+**Build de saida em:** /app/build/outputs/apk/dev/release/apex-hotelaria-dev-release.apk 
+
+#### HOSPHOMO
+
+```bash
+$ ./gradlew assembleHmlRelease
+```
+
+**Build de saida em:** /app/build/outputs/apk/hml/release/apex-hotelaria-hml-release.apk
+
+#### HOSPPROD
+
+```bash
+$ ./gradlew assembleProdRelease
+```
+
+**Build de saida em:** /app/build/outputs/apk/prod/release/apex-hotelaria-prod-release.apk
+
+#### HOSPPSC
+
+```bash
+$ ./gradlew assemblePpscRelease
+```
+
+**Build de saida em:** /app/build/outputs/apk/ppsc/release/apex-hotelaria-ppsc-release.apk
+
+
+### Interface para verificar uma Nova Versão
+
+Este procedimento compara o Version Code atual do aplicativo com o valor mais recente parametrizado na tabela TB_PROPRIEDADE. Se o número definido em APEX_APK_HOTEL_VCODE for superior, um alerta será exibido para iniciar o processo de download.
+
+```javascript
+function initCheckNewVersionApk() {
+    var request_body = {
+        version: 2,
+        url: "https://www...apex-hotelaria-dev-release.apk"
+    };
+
+    var str_json = JSON.stringify(request_body);
+    interface.initCheckNewVersionApk(str_json)
+}
+```
+
+### Chaves das Propriedades: HOSPDES, HOSPHOMO, HOSPPROD e PSC
+
+- APEX_APK_UPDATE_GLOBA = "S ou N"
+- APEX_APK_HOTEL_VCODE = 1
+- APEX_APK_HOTEL_URL = "https://..."
+
+### ...
