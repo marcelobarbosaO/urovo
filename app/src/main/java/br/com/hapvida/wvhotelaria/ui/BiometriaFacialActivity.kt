@@ -10,7 +10,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.util.Base64
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -186,7 +185,7 @@ class BiometriaFacialActivity : AppCompatActivity() {
                 bitmapOutput = Bitmap.createBitmap(bitmapInput, 0, 0, bitmapInput.width,
                     bitmapInput.height, matrix, true)
 
-                bitmapOutput.compress(Bitmap.CompressFormat.JPEG, 25, stream)
+                bitmapOutput.compress(Bitmap.CompressFormat.JPEG, 75, stream)
 
                 val byteArray = stream.toByteArray()
                 val imageEncoded = Base64.encodeToString(byteArray, Base64.DEFAULT)

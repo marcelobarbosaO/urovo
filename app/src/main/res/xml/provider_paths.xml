@@ -2,6 +2,6 @@
 <paths>
     <cache-path name="cached_files" path="." />
     <files-path name="images" path="." />
-    <external-path name="external_files" path="."/>
-<!--    <external-files-path name="my_images" path="Android/data/br.com.hapvida.wvhotelaria/files/Pictures" />-->
+    <external-path name="external_files" path="." />
+    <external-path name="external_files" path="Download/" />
 </paths>

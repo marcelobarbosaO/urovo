@@ -39,7 +39,7 @@ class UpdateManager(private val context: Context) {
             setTitle(Constants.ATUALIZACAO_DO_APP_HOTELARIA)
             setDescription(Constants.BAIXANDO_A_NOVA_VERSAO)
             setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-            setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, Constants.HAPP_HOTELARIA_APK)
+            setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, Constants.HAPP_APK)
         }
 
         downloadId = downloadManager.enqueue(request)

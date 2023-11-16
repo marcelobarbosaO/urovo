@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Bitmap
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
@@ -20,11 +21,14 @@ import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import br.com.hapvida.wvhotelaria.R
+import br.com.hapvida.wvhotelaria.utils.AutoTime
 import br.com.hapvida.wvhotelaria.utils.Constants
 import br.com.hapvida.wvhotelaria.utils.Constants.Companion.CACHE_LIMPO_SUCESSO
 import br.com.hapvida.wvhotelaria.utils.Constants.Companion.FALHA_LIMPAR_CACHE
+import br.com.hapvida.wvhotelaria.utils.NetworkUtils
 import br.com.hapvida.wvhotelaria.utils.Permissions
 import br.com.hapvida.wvhotelaria.utils.Settings
+import br.com.hapvida.wvhotelaria.utils.UpdateManager
 import com.google.zxing.integration.android.IntentIntegrator
 import org.json.JSONException
 import org.json.JSONObject
@@ -36,6 +40,9 @@ class MainActivity : AppCompatActivity() {
         private val TAG = MainActivity::class.java.simpleName
     }
 
+    private lateinit var updateManager: UpdateManager
+
+    private var connect: Boolean = false
     private var urlBase: String? = null
     private var webView: WebView? = null // The visible WebView instance
     private var permissions: Permissions? = null
@@ -55,6 +62,11 @@ class MainActivity : AppCompatActivity() {
         permissions = Permissions(this@MainActivity)
         permissions!!.getPermissions()
         // permissions!!.getPermissionGPS()
+
+        verifyAvailableNetwork()
+        verifyAutoTime()
+
+        updateManager = UpdateManager(this@MainActivity)
 
         webView = findViewById(R.id.webView)
         webView?.settings?.javaScriptEnabled = true
@@ -260,11 +272,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     @RequiresApi(Build.VERSION_CODES.P)
-    private fun checkNewVersionApk() {
-        runOnUiThread {
-            val pInfo = packageManager.getPackageInfo(packageName, 0)
-            webView!!.loadUrl("javascript:resultCheckAppVersion(\'${pInfo.longVersionCode}\');")
-        }
+    private fun checkNewVersionApk(): Long {
+        val pInfo = packageManager.getPackageInfo(packageName, 0)
+        return pInfo.longVersionCode
     }
 
     /**
@@ -324,11 +334,29 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun initCheckNewVersionApk(jsonData: String) {
             try {
-                // data.getLong("cdPessoaHap"),
-                Log.d("FAELIASO", "kkkkkkkk")
-                checkNewVersionApk()
+                val versionApk = checkNewVersionApk()
+                val data = JSONObject(jsonData)
+                val versionProp = data.getLong("version")
+                val downloadUrl = data.getString("url")
+
+                verifyAvailableNetwork()
+                if (versionProp != versionApk) {
+                    updateManager.deleteApkFilesInDownloadFolder()
+                    if (updateManager.getDownloadId().toInt() == -1) {
+                        updateManager.downloadAndInstallUpdate(downloadUrl)
+                    }
+
+                    val builder = AlertDialog.Builder(this@MainActivity)
+                    builder.setTitle(Constants.NOVA_VERSAO_APP)
+                    builder.setMessage(Constants.AGUARDE_DOWNLOAD_ATUALIZACAO_APP)
+                    builder.setPositiveButton(Constants.VERIFICAR) { _, _ ->
+                         initCheckNewVersionApk(jsonData)
+                    }
+                    builder.setCancelable(false)
+                    val dialog: AlertDialog = builder.create()
+                    dialog.show()
+                }
             } catch (e: Exception) {
-                Log.d("FAELIASO", "kkkkkkkk2")
                 Log.e(TAG, e.toString())
             }
         }
@@ -483,6 +511,27 @@ class MainActivity : AppCompatActivity() {
         } else {
             file.delete()
         }
+    }
+
+    private fun verifyAutoTime() {
+        if (AutoTime(this@MainActivity).isActiveAutoTime() != 1) {
+            showOkAlert(Constants.MENSAGEM_DATA_HORA_AUTOMATICAS)
+        }
+    }
+    private fun verifyAvailableNetwork() {
+        connect = NetworkUtils().verifyAvailableNetwork(this@MainActivity)
+        if (!connect) showOkAlert(Constants.PRECISA_INTERNET_PARA_PROSSEGUIR)
+    }
+
+    private fun showOkAlert(msg: String) {
+        val builder = AlertDialog.Builder(this)
+        builder.setTitle(Constants.ATENCAO)
+        builder.setMessage(msg)
+        builder.setPositiveButton(Constants.OK){ _, _ ->
+            // code
+        }
+        val dialog: AlertDialog = builder.create()
+        dialog.show()
     }
 
     private fun showToast(msg: String) {
