@@ -304,9 +304,25 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun initFacialBiometrics(jsonData: String) {
             val data = JSONObject(jsonData)
-            startFacialBiometrics(data.getLong("cdPessoaHap"),
+            var rotacionar = Constants.ROTACIONAR
+            var ignorarMascara = Constants.IGNORAR_MASCARA
+            var imgQualityPersist = Constants.IMG_QUALITY_PERSIST
+            var angulo = Constants.ANGULO
+
+            if (data.has("rotacionar")) {  rotacionar = data.getString("rotacionar") }
+            if (data.has("ignorarMascara")) {  ignorarMascara = data.getString("ignorarMascara") }
+            if (data.has("imgQualityPersist")) {  imgQualityPersist = data.getInt("imgQualityPersist") }
+            if (data.has("angulo")) {  angulo = data.getInt("angulo") }
+
+            startFacialBiometrics(
+                data.getLong("cdPessoaHap"),
                 data.getString("isLiveness"),
-                data.getString("nomeApp"))
+                data.getString("nomeApp"),
+                rotacionar,
+                ignorarMascara,
+                imgQualityPersist,
+                angulo,
+            )
         }
 
         @JavascriptInterface
@@ -438,12 +454,24 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun startFacialBiometrics(cdPessoaHap: Long, isLiveness: String, nomeApp: String) {
+    private fun startFacialBiometrics(
+        cdPessoaHap: Long,
+        isLiveness: String,
+        nomeApp: String,
+        rotacionar: String?,
+        ignorarMascara: String?,
+        imgQualityPersist: Int?,
+        angulo: Int?
+    ) {
         startResultFacialBiometrics.launch(Intent(this@MainActivity,
             BiometriaFacialActivity::class.java).apply {
             putExtra("codigoPessoaHap", cdPessoaHap)
             putExtra("isLivenessService", isLiveness)
             putExtra("nomeAplicacao", nomeApp)
+            putExtra("rotacionar", rotacionar)
+            putExtra("ignorarMascara", ignorarMascara)
+            putExtra("imgQualityPersist", imgQualityPersist)
+            putExtra("angulo", angulo)
         })
     }
 

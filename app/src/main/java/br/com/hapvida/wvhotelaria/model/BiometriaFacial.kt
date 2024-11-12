@@ -8,4 +8,8 @@ data class BiometriaFacial(
     var cdPessoa : String,
     var imagens : ArrayList<String>,
     var app : String,
+    var rotacionar: String,
+    var ignorarMascara: String,
+    var imgQualityPersist: Number,
+    val angulo: Number
 ): Parcelable

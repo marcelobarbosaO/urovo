@@ -52,7 +52,7 @@ function resultCheckAppVersion(result) {
 
 function initDigitalBioOperador() {
     var obj = {
-        cdPessoaHap : 88449696,
+        cdPessoaHap : 18910084,
         nome: 'Geovane da Silva',
         dedo: 2,
         perfil: 'Operador'
@@ -64,7 +64,7 @@ function initDigitalBioOperador() {
 
 function initDigitalBioPaciente() {
     var obj = {
-        cdPessoaHap: 88449696,
+        cdPessoaHap: 18910084,
         nome: 'Elias de Oliveira',
         dedo: 2,
         perfil: ''
@@ -74,11 +74,16 @@ function initDigitalBioPaciente() {
     interface.initDigitalBiometrics(str)
 }
 
+// 18910084
 function initFacialBiometrics() {
     var obj = {
-        cdPessoaHap: 5432987,
-        isLiveness: "S",
+        cdPessoaHap: 144585681,
+        isLiveness: "N",
         nomeApp: "Android APEX",
+        rotacionar: "S",
+        ignorarMascara: "S",
+        imgQualityPersist: 50,
+        angulo: 45
     };
 
     var str = JSON.stringify(obj);
@@ -87,7 +92,7 @@ function initFacialBiometrics() {
 
 function initCheckNewVersionApk() {
     var request_body = {
-        version: 4,
+        version: 2,
         url: "https://p2ndna.ph.files.1drv.com/y4mhZOkB4FhXVrao0ncib_0uJ6hpMdEOeU_AncwpgePpfAEISLMvqN3CK5EiQAqMs5HRByy98txndmLLcfaUojZtDdSj_t6lu1jpYa0Ua_ny36lNNosGi_Bhsn2gK6Lbco-YVupD5E83n2L3g7hpoMxWT2FGd0W_0kDRdxyriyqn1QJnuMn5mals8W7x1IVTUf1B4OPQf6BTRAB08JppP3L2g"
     };
 
