@@ -46,6 +46,10 @@ class BiometriaFacialActivity : AppCompatActivity() {
     private var mCodigoPessoaHap: Long = 0L
     private var mIsLivenessService: String = "N"
     private var mNomeAplicacao: String = ""
+    private var mRotacionar: String? = "N"
+    private var mIgnorarMascara: String? = "N"
+    private var mImgQualityPersist: Int? = 75
+    private var mAngulo: Int? = 1
 
     private val previewImage by lazy { binding.imagePreview }
 
@@ -75,6 +79,10 @@ class BiometriaFacialActivity : AppCompatActivity() {
         mCodigoPessoaHap = intent.getLongExtra("codigoPessoaHap", 0L)
         mIsLivenessService = intent.getStringExtra("isLivenessService").toString()
         mNomeAplicacao = intent.getStringExtra("nomeAplicacao").toString()
+        mRotacionar = intent.getStringExtra("rotacionar").toString()
+        mIgnorarMascara = intent.getStringExtra("ignorarMascara").toString()
+        mImgQualityPersist = intent.getIntExtra("imgQualityPersist", 75)
+        mAngulo = intent.getIntExtra("angulo", 1)
 
         previewImage.setImageResource(R.drawable.biofacial)
         binding.validarFacialButton.isEnabled = false
@@ -193,7 +201,11 @@ class BiometriaFacialActivity : AppCompatActivity() {
                 val bodyBioFacial = BiometriaFacial(
                     mCodigoPessoaHap.toString(),
                     arrayListOf(imageEncoded!!),
-                    mNomeAplicacao
+                    mNomeAplicacao,
+                    mRotacionar!!,
+                    mIgnorarMascara!!,
+                    mImgQualityPersist!!,
+                    mAngulo!!
                 )
 
                 val g = GsonBuilder().create()

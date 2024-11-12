@@ -38,5 +38,9 @@ class Constants private constructor() {
         const val VERIFICAR = "Verificar"
         const val NOVA_VERSAO_APP = "Nova Versão do App..."
         const val MENSAGEM_DATA_HORA_AUTOMATICAS = "Para prosseguir com o processo é necessário deixar Data e Hora automáticas HABILITADA. Por favor, acesse as configurações do seu dispositivo móvel e assegure-se de que essa opção esteja ativada."
+        const val ROTACIONAR = "N"
+        const val IGNORAR_MASCARA = "N"
+        const val IMG_QUALITY_PERSIST = 50
+        const val ANGULO = 30
     }
 }
