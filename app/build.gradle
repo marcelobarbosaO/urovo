@@ -15,6 +15,7 @@ android {
     defaultConfig {
         applicationId "br.com.hapvida.wvhotelaria"
         minSdk 21
+        //noinspection ExpiredTargetSdkVersion
         targetSdk 30
         multiDexEnabled true
         versionCode 2
