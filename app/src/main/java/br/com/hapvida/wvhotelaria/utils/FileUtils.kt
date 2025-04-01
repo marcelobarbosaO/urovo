@@ -11,10 +11,7 @@ import java.io.FileOutputStream
 import java.io.InputStreamReader
 import java.util.Locale
 
-/**
- * Created by Administrator on 2017-5-22.
- */
-object FileUtils {
+class FileUtils {
     val PATH: String = (Environment
         .getExternalStorageDirectory()
         .toString() + File.separator
@@ -93,15 +90,6 @@ object FileUtils {
         return null
     }
 
-    /**
-     * byte类型数组转十六进制字符串
-     *
-     * @param b
-     * byte类型数组
-     * @param size
-     * 数组长度
-     * @return 十六进制字符串
-     */
     fun bytes2HexString(b: ByteArray, size: Int): String {
         var ret = ""
 
@@ -112,7 +100,7 @@ object FileUtils {
                     hex = "0$hex"
                 }
                 //   ret += hex.toUpperCase();
-                ret = ret + ("0x" + hex.uppercase(Locale.getDefault()) + ",")
+                ret += ("0x" + hex.uppercase(Locale.getDefault()) + ",")
             }
         } catch (e: Exception) {
             e.printStackTrace()
@@ -140,23 +128,19 @@ object FileUtils {
 
     fun convertBitmapToBase64(bitmap: Bitmap?): String? {
         if (bitmap == null) {
-            return null // Verifica se o Bitmap é nulo
+            return null
         }
 
         try {
-            // Cria um ByteArrayOutputStream para armazenar os bytes da imagem
             val byteArrayOutputStream = ByteArrayOutputStream()
 
-            // Comprime o Bitmap em formato PNG e escreve no OutputStream
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, byteArrayOutputStream)
 
-            // Converte o OutputStream para um array de bytes
             val byteArray = byteArrayOutputStream.toByteArray()
 
-            // Codifica os bytes da imagem em Base64
             return Base64.encodeToString(byteArray, Base64.DEFAULT)
         } catch (e: Exception) {
-            e.printStackTrace() // Log do erro
+            e.printStackTrace()
             return null
         }
     }
