@@ -18,6 +18,7 @@ class Constants private constructor() {
         const val OPERADOR = "Operador"
         const val PACIENTE = "Paciente"
         const val PRECISA_INTERNET_VALIDAR_BIO_FACIAL = "Você precisa estar conectado a internet para validar a Biometria Facial."
+        const val PRECISA_INTERNET_VALIDAR_BIOMETRIA = "Você precisa estar conectado a internet para validar a Biometria."
         const val SERVICO_RECONHECIMENTO_BIOMETRIA_FACIAL_INDISPONIVEL = "Serviço de reconhecimento da biometria facial indisponível ou erro interno!"
         const val SIM = "Sim"
         const val USER_DENY_SCANNER_DEVICE = "User deny scanner device"

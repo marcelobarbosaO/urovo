@@ -74,6 +74,18 @@ function initDigitalBioPaciente() {
     interface.initDigitalBiometrics(str)
 }
 
+function initBiometriaDigitalC66() {
+    var obj = {
+        cdPessoaHap: 18910084,
+        nome: 'Elias de Oliveira',
+        dedo: 2,
+        perfil: ''
+    };
+
+    var str = JSON.stringify(obj);
+    interface.initDigitalBiometricsC66(str)
+}
+
 // 18910084
 function initFacialBiometrics() {
     var obj = {
@@ -119,6 +131,8 @@ function initCheckNewVersionApk() {
     <li><a href="#void" onclick="interface.customAlertWithAction(null, 'Ipsum', 'fnTestCallback2()');">CustomAlertWithAction 2</a></li>
     <li><button onclick="initDigitalBioOperador()">Biometria Digital (Operador)</button></li>
     <li><button onclick="initDigitalBioPaciente()">Biometria Digital</button></li>
+    <li><button onclick="initBiometriaDigitalC66()">Biometria Digital C66</button></li>
+    <li><button onclick="initDigitalBioPaciente()">Biometria Digital DT50</button></li>
     <li><button onclick="interface.initBarcodeScanner()">Barcode Scanner</button></li>
     <li><button onclick="initFacialBiometrics()">Biometria Facial</button></li>
     <li><button onclick="window.alert('Alert do WebChromeClient!');">Alert do WebChromeClient</button></li>

@@ -21,6 +21,7 @@
         tools:ignore="ScopedStorage" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
 
     <uses-feature android:name="android.hardware.camera.any" />
     <uses-feature android:name="android.hardware.camera.autofocus" />
@@ -82,6 +83,17 @@
                 android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
                 android:resource="@xml/device_filter" />
         </activity>
+
+        <activity
+            android:name="br.com.hapvida.wvhotelaria.ui.BiometriaChainwayActivity"
+            android:exported="false"
+            android:label="Biometria C66"
+            android:parentActivityName="br.com.hapvida.wvhotelaria.ui.MainActivity"
+            android:screenOrientation="portrait"
+            tools:ignore="InnerclassSeparator,Instantiatable,LockedOrientationActivity">
+
+        </activity>
+
         <activity
             android:name="br.com.hapvida.wvhotelaria.ui.MainActivity"
             android:exported="true"
