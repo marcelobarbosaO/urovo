@@ -142,6 +142,10 @@ class BiometriaChainwayActivity : AppCompatActivity() {
             return
         }
 
+        if (mFingerprint != null) {
+			new InitTask().execute();
+		}
+
         mButtonScan = findViewById<View>(R.id.btnScan) as Button
         mButtonCancel = findViewById<View>(R.id.btnCancel) as Button
         mMessage = findViewById<View>(R.id.tvMessage) as TextView
@@ -573,11 +577,5 @@ class BiometriaChainwayActivity : AppCompatActivity() {
             }
         }
     }*/
-
-
-
-
-
-
 
 }
