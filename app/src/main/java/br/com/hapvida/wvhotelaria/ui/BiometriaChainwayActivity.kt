@@ -143,7 +143,7 @@ class BiometriaChainwayActivity : AppCompatActivity() {
         }
 
         if (mFingerprint != null) {
-			new InitTask().execute();
+			InitTask().execute();
 		}
 
         mButtonScan = findViewById<View>(R.id.btnScan) as Button

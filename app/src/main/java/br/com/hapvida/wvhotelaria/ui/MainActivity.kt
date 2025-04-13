@@ -299,6 +299,21 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun initDigitalBiometricsDT50(jsonData: String) {
+            try {
+                val data = JSONObject(jsonData)
+                startDigitalBiometricsDT50(
+                    data.getLong("cdPessoaHap"),
+                    data.getString("nome").uppercase(),
+                    data.getInt("dedo"),
+                    data.getString("perfil").uppercase()
+                )
+            } catch (e: Exception) {
+                Log.e(TAG, e.toString())
+            }
+        }
+
+        @JavascriptInterface
         fun initDigitalBiometricsC66(jsonData: String) {
             try {
                 val data = JSONObject(jsonData)
@@ -431,6 +446,21 @@ class MainActivity : AppCompatActivity() {
     ) {
         startResultDigitalBiometrics.launch(Intent(this@MainActivity,
             BiometriaActivity::class.java).apply {
+            putExtra("codigoPessoaHap", cdPessoaHap)
+            putExtra("nome", nome)
+            putExtra("dedo", dedo)
+            putExtra("perfil", perfil)
+        })
+    }
+
+    private fun startDigitalBiometricsDT50(
+        cdPessoaHap: Long,
+        nome: String,
+        dedo: Int,
+        perfil: String,
+    ) {
+        startResultDigitalBiometrics.launch(Intent(this@MainActivity,
+            BiometriaUrovoActivity::class.java).apply {
             putExtra("codigoPessoaHap", cdPessoaHap)
             putExtra("nome", nome)
             putExtra("dedo", dedo)

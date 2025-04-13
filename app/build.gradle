@@ -9,23 +9,24 @@ plugins {
 
 android {
     flavorDimensions "environment"
+    //noinspection GradleDependency
     compileSdk 30
-    buildToolsVersion '30.0.3'
 
     defaultConfig {
         applicationId "br.com.hapvida.wvhotelaria"
         minSdk 21
         //noinspection ExpiredTargetSdkVersion
         targetSdk 30
-        multiDexEnabled true
+        // multiDexEnabled true
         versionCode 2
         versionName "2.4.0"
+        // versionName getAppVersion()
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
-        release {
+        config {
             storeFile file('../keystore/happ-release-key.keystore')
             storePassword 'HappShi5IJ9a'
             keyAlias 'keyHapp1'
@@ -35,13 +36,19 @@ android {
 
     buildTypes {
         debug {
-            // code
+            // minifyEnabled false
+            // proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'),'proguard-rules.pro'
         }
-
         release {
-            signingConfig signingConfigs.release
+            signingConfig signingConfigs.config
             minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'),'proguard-rules.pro'
+        }
+        applicationVariants.all { variant ->
+            variant.outputs.all {
+                def fileName = "apex_hotelaria_v${defaultConfig.versionName}.apk"
+                outputFileName = fileName
+            }
         }
     }
 
@@ -50,24 +57,24 @@ android {
             dimension "environment"
             applicationIdSuffix ".dev"
             buildConfigField "String", "DATASOURCER", "\"HOSPDESE\""
-            archivesBaseName = "apex-hotelaria"
+            archivesBaseName = "apex_hotelaria"
         }
         hml {
             dimension "environment"
             applicationIdSuffix ".hml"
             buildConfigField "String", "DATASOURCER", "\"HOSPHOMO\""
-            archivesBaseName = "apex-hotelaria"
+            archivesBaseName = "apex_hotelaria"
         }
         prod {
             dimension "environment"
             buildConfigField "String", "DATASOURCER", "\"HOSPPROD\""
-            archivesBaseName = "apex-hotelaria"
+            archivesBaseName = "apex_hotelaria"
         }
         ppsc {
             dimension "environment"
             applicationIdSuffix ".psc"
             buildConfigField "String", "DATASOURCER", "\"HOSPPSC\""
-            archivesBaseName = "apex-hotelaria"
+            archivesBaseName = "apex_hotelaria"
         }
     }
 
@@ -96,8 +103,7 @@ android {
 }
 
 dependencies {
-    implementation fileTree(dir: 'libs', include: ['*.*'])
-
+    implementation fileTree(dir: 'libs', include: ['*.jar', '*.aar'])
     implementation 'org.jetbrains.kotlin:kotlin-stdlib-jdk8'
 
     implementation 'androidx.core:core-ktx:1.6.0'
@@ -137,7 +143,7 @@ dependencies {
     implementation "com.squareup.retrofit2:adapter-rxjava2:2.6.0"
     implementation "com.squareup.retrofit2:converter-moshi:$retrofit_version"
     implementation "com.squareup.retrofit2:converter-gson:$retrofit_version"
-    implementation "com.google.code.gson:gson:2.8.8"
+    implementation "com.google.code.gson:gson:2.8.9"
     // implementation "com.squareup.okhttp3:okhttp:$okhttp_version"
     implementation "com.squareup.okhttp3:logging-interceptor:$okhttp_version"
 
@@ -155,23 +161,23 @@ dependencies {
 
     // implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:1.0.1")
 
-//    implementation 'io.coil-kt:coil:0.9.1'
+    // implementation 'io.coil-kt:coil:0.9.1'
 
-    /**
-     * Futronic Technology
-     *
-     * */
+    /* Futronic Technology */
     implementation project(':ftrScanApiAndroidHelperUsbHost')
     implementation project(':ftrWsqAndroidHelper')
     implementation project(':dpuareu')
+
+    /* Urovo */
+    implementation project(':libBioMini')
+    // implementation files('libs/usdk.jar')
 
     // Android Test
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test.ext:junit:1.1.3'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.4.0'
+}
 
-    //fingerprint fips
-    implementation 'androidx.cardview:cardview:1.0.0'
-    implementation 'androidx.legacy:legacy-support-v4:1.0.0'
-
+static def getAppVersion() {
+    return "1.0."+new Date().format("yyMMddHHmm")
 }

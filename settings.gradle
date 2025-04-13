@@ -8,7 +8,8 @@ dependencyResolutionManagement {
 
 rootProject.name = "WVHotelaria"
 
-include ':app'
 include ':ftrScanApiAndroidHelperUsbHost'
 include ':ftrWsqAndroidHelper'
 include ':dpuareu'
+include ':libBioMini'
+include ':app'
