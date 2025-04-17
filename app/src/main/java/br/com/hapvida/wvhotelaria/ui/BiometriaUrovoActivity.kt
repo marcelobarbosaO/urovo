@@ -10,11 +10,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
-import android.content.res.Configuration
 import android.graphics.Bitmap
-import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.Paint
 import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbManager
 import android.os.Build
@@ -47,7 +44,6 @@ import br.com.hapvida.wvhotelaria.urovo.OtgUtils
 import br.com.hapvida.wvhotelaria.utils.Constants
 import br.com.hapvida.wvhotelaria.utils.NetworkUtils
 import br.com.hapvida.wvhotelaria.utils.SharedPreference
-import com.futronictech.Scanner
 import com.suprema.BioMiniFactory
 import com.suprema.CaptureResponder
 import com.suprema.IBioMiniDevice
@@ -63,8 +59,6 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.concurrent.locks.Condition
-import java.util.concurrent.locks.ReentrantLock
 
 @Suppress("DEPRECATED_IDENTITY_EQUALS")
 class BiometriaUrovoActivity : AppCompatActivity() {
@@ -74,6 +68,7 @@ class BiometriaUrovoActivity : AppCompatActivity() {
     private lateinit var mDataStorage: DataStorage
     private lateinit var mPermissionIntent: PendingIntent
 
+    private var sharedPreference: SharedPreference? = null
 
     private var mBioMiniFactory: BioMiniFactory? = null
     private var mCurrentDevice: IBioMiniDevice? = null
@@ -95,7 +90,7 @@ class BiometriaUrovoActivity : AppCompatActivity() {
     private var isAbortCapturing = false
 
     private var connect: Boolean = false
-    private var sharedPreference: SharedPreference? = null
+
     private var url: String = ""
 
     private var mCodigoPessoaHap: Long = 0L
@@ -108,9 +103,6 @@ class BiometriaUrovoActivity : AppCompatActivity() {
         private const val ACTION_USB_PERMISSION: String = "com.android.example.USB_PERMISSION"
         private const val REQUEST_WRITE_PERMISSION: Int = 786
         private const val FILE_SELECT_CODE: Int = 511
-
-        private val mSyncObj = ReentrantLock() // TEMP
-        private val mConditionSyncObj: Condition = mSyncObj.newCondition() // TEMP
 
         @SuppressLint("StaticFieldLeak")
         private var mButtonScan: Button? = null
@@ -129,25 +121,23 @@ class BiometriaUrovoActivity : AppCompatActivity() {
         @SuppressLint("StaticFieldLeak")
         private var mFingerImageValidate: ImageView? = null
 
-        var mImageFP: ByteArray? = null
+        var mImageFP: ByteArray? = null // TEMP
         var mImageWidth = 0
         var mImageHeight = 0
 
-        var mUsbHostMode = true
+        // var mUsbHostMode = true // TEMP
 
-        private var mPixels: IntArray? = null
+        // private var mPixels: IntArray? = null
         private var mBitmapFP: Bitmap? = null
-        private var mCanvas: Canvas? = null
-        private var mPaint: Paint? = null
+        // private var mCanvas: Canvas? = null
+        // private var mPaint: Paint? = null
 
-        private val REQUEST_FILE_FORMAT = 1
+        // private var SyncDir: File? = null
 
-        private var SyncDir: File? = null
-
-        private var mIsRunning: Boolean = false
-        private var mIsPrefRefreshed: Boolean = false
+        // private var mIsRunning: Boolean = false
+        // private var mIsPrefRefreshed: Boolean = false
         private var mIsParamInitiated: Boolean = false
-        private var bHwLfdSupport: Boolean = false
+        // private var bHwLfdSupport: Boolean = false
 
         // Basic Event
         private const val BASE_EVENT: Int = 3000
@@ -162,258 +152,38 @@ class BiometriaUrovoActivity : AppCompatActivity() {
         private const val MAKE_TOAST: Int = BASE_EVENT + 11
         private const val SHOW_CAPTURE_IMAGE_DEVICE: Int = BASE_EVENT + 12
 
+        private const val REQUEST_FILE_FORMAT = 1
+
         // Menu Event
-        private const val BASE_MENU_EVENT = 4000
-        private const val FAST_MODE_MENU = BASE_MENU_EVENT + 1
-        private const val CROP_MODE_MENU = BASE_MENU_EVENT + 2
-        private const val SENSITIVITY_MENU = BASE_MENU_EVENT + 3
-        private const val SECURITY_MENU = BASE_MENU_EVENT + 4
-        private const val TIMEOUT_MENU = BASE_MENU_EVENT + 5
-        private const val DEVICE_LFD_MENU = BASE_MENU_EVENT + 6
-        private const val SW_LFD_MENU = BASE_MENU_EVENT + 7
-        private const val Ext_Trigger_MENU = BASE_MENU_EVENT + 8
-        private const val Auto_Sleep_MENU = BASE_MENU_EVENT + 9
-        private const val Auto_Rotate_MENU = BASE_MENU_EVENT + 10
-        private const val Detect_Core_MENU = BASE_MENU_EVENT + 11
-        private const val Template_Quality_Ex_MENU = BASE_MENU_EVENT + 12
-        private const val Firmware_Update_MENU = BASE_MENU_EVENT + 13
+        // private const val BASE_MENU_EVENT = 4000
+        // private const val FAST_MODE_MENU = BASE_MENU_EVENT + 1
+        // private const val CROP_MODE_MENU = BASE_MENU_EVENT + 2
+        // private const val SENSITIVITY_MENU = BASE_MENU_EVENT + 3
+        // private const val SECURITY_MENU = BASE_MENU_EVENT + 4
+        // private const val TIMEOUT_MENU = BASE_MENU_EVENT + 5
+        // private const val DEVICE_LFD_MENU = BASE_MENU_EVENT + 6
+        // private const val SW_LFD_MENU = BASE_MENU_EVENT + 7
+        // private const val Ext_Trigger_MENU = BASE_MENU_EVENT + 8
+        // private const val Auto_Sleep_MENU = BASE_MENU_EVENT + 9
+        // private const val Auto_Rotate_MENU = BASE_MENU_EVENT + 10
+        // private const val Detect_Core_MENU = BASE_MENU_EVENT + 11
+        // private const val Template_Quality_Ex_MENU = BASE_MENU_EVENT + 12
+        // private const val Firmware_Update_MENU = BASE_MENU_EVENT + 13
 
         // File Browser Event
-        private const val BASE_FILE_BROWSER_EVENT = 5000
-        private const val FIRMWARE_UPDATE_EVENT = BASE_FILE_BROWSER_EVENT + 1
-        private const val LFD_FROM_IMAGE_FILE_EVENT = BASE_FILE_BROWSER_EVENT + 2
+        // private const val BASE_FILE_BROWSER_EVENT = 5000
+        // private const val FIRMWARE_UPDATE_EVENT = BASE_FILE_BROWSER_EVENT + 1
+        // private const val LFD_FROM_IMAGE_FILE_EVENT = BASE_FILE_BROWSER_EVENT + 2
 
         // Device ID
-        private const val BioMiniOC4 = 0x0406
-        private const val BioMiniSlim = 0x0407
-        private const val BioMiniSlim2 = 0x0408
-        private const val BioMiniPlus2 = 0x0409
-        private const val BioMiniSlimS = 0x0420
+        // private const val BioMiniOC4 = 0x0406
+        // private const val BioMiniSlim = 0x0407
+        // private const val BioMiniSlim2 = 0x0408
+        // private const val BioMiniPlus2 = 0x0409
+        // private const val BioMiniSlimS = 0x0420
         private const val BioMiniSlim2S = 0x0421
-        private const val BioMiniSlim3 = 0x0460
-        private const val BioMiniSlim3HID = 0x0423
-    }
-
-    // The Handler that gets information back from the FPScan
-    private val mHandler = @SuppressLint("HandlerLeak")
-
-    object : Handler() {
-        @SuppressLint("SetTextI18n")
-        override fun handleMessage(msg: Message) {
-            super.handleMessage(msg)
-            when (msg.what) {
-                ACTIVATE_USB_DEVICE -> {
-                    if (mUsbDevice != null) Log.d(TAG, "ACTIVATE_USB_DEVICE : " + mUsbDevice!!.deviceName)
-                    createBioMiniDevice()
-                }
-
-                REMOVE_USB_DEVICE -> {
-                    Log.d(TAG, "REMOVE_USB_DEVICE")
-                    // _rsApi.terminate();
-                    removeDevice()
-                }
-
-                UPDATE_DEVICE_INFO -> {
-                    Log.d(TAG, "UPDATE_DEVICE_INFO")
-                }
-
-                REQUEST_USB_PERMISSION -> {
-                    Log.d(TAG, "REQUEST_USB_PERMISSION")
-                    mPermissionIntent = PendingIntent.getBroadcast(mContext, 0, Intent(ACTION_USB_PERMISSION), 0)
-                    mUsbManager!!.requestPermission(mUsbDevice, mPermissionIntent)
-                }
-
-                MAKE_DELAY_1SEC -> {
-                    Log.d(TAG, "MAKE_DELAY_1SEC")
-                    try {
-                        Thread.sleep(1000)
-                    } catch (e: InterruptedException) {
-                        e.printStackTrace()
-                    }
-                }
-
-                ADD_DEVICE -> {
-                    Log.d(TAG, "ADD_DEVICE")
-                    addDeviceToUsbDeviceList()
-                }
-
-                CLEAR_VIEW_FOR_CAPTURE -> {
-                    Log.d(TAG, "CLEAR_VIEW_FOR_CAPTURE")
-                    cleareViewForCapture()
-                }
-
-                SET_TEXT_LOGVIEW -> {
-                    Log.d(TAG, "SET_TEXT_LOGVIEW")
-                    Log.d(TAG, msg.obj.toString())
-                }
-
-                MAKE_TOAST -> {
-                    Log.d(TAG, "MAKE_TOAST : " + msg.obj)
-                    showToast(msg.obj.toString())
-                }
-
-                SHOW_CAPTURE_IMAGE_DEVICE -> {
-                    Log.d(TAG, "SHOW_CAPTURE_IMAGE_DEVICE")
-                    var _captureImgDev = msg.obj as Bitmap?
-                    _captureImgDev = replaceBitmapColor(_captureImgDev, Color.argb(0, 233, 10, 10))
-                    _captureImgDev = getAlphaBitmap(_captureImgDev, Color.BLACK)
-                    mFingerImage?.setImageBitmap(_captureImgDev) // mImageView.setImageBitmap(_captureImgDev)
-                }
-            }
-        }
-    }
-
-    private fun getAlphaBitmap(mBitmap: Bitmap?, mColor: Int): Bitmap? {
-        if (mBitmap == null) return null
-        val mAlphaBitmap = createBitmap(mBitmap.width, mBitmap.height)
-        val mBitmapWidth = mAlphaBitmap.width
-        val mBitmapHeight = mAlphaBitmap.height
-
-        for (i in 0 until mBitmapHeight) {
-            for (j in 0 until mBitmapWidth) {
-                val color = mBitmap[j, i]
-                if (color != mColor) {
-                    mAlphaBitmap[j, i] = color
-                }
-            }
-        }
-
-        return mAlphaBitmap
-    }
-
-    private fun changePng(img: Bitmap): Bitmap {
-        val width = img.width
-        val height = img.height
-        val pixels = IntArray(width * height)
-
-        img.getPixels(pixels, 0, width, 0, 0, width, height)
-
-        for (i in 0 until height) {
-            for (j in 0 until width) {
-                val color = pixels[width * i + j]
-                if (color != Color.TRANSPARENT) {
-                    val r = Color.red(color)
-                    val g = Color.green(color)
-                    val b = Color.blue(color)
-                    val al = Color.alpha(color)
-
-                    pixels[width * i + j] = Color.argb(al, Color.red(Color.RED), 0, 0)
-                }
-            }
-        }
-
-        val result = createBitmap(width, height)
-        result.setPixels(pixels, 0, width, 0, 0, width, height)
-        return result
-    }
-
-    private fun replaceBitmapColor(srcBitmap: Bitmap?, color: Int): Bitmap? {
-        if (srcBitmap == null) return srcBitmap
-        val result = srcBitmap.copy(Bitmap.Config.ARGB_8888, true)
-        val nWidth = result.width
-        val nHeight = result.height
-        for (y in 0 until nHeight) for (x in 0 until nWidth) {
-            val nPixelColor = result[x, y]
-
-            val r = Color.red(nPixelColor)
-            val g = Color.green(nPixelColor)
-            val b = Color.blue(nPixelColor)
-            val a = Color.alpha(nPixelColor)
-
-            if ((0 <= r && r < 180)
-                && (0 <= g && g < 180)
-                && (0 <= b && b < 180)
-            ) {
-                val newColor = Color.argb(
-                    a,
-                    Color.red(color) + (Math.random() * 10).toInt(),
-                    Color.green(color),
-                    Color.blue(color)
-                )
-                result[x, y] = newColor
-            } else {
-                result[x, y] = Color.TRANSPARENT
-            }
-        }
-        return result
-    }
-
-    private fun addDeviceToUsbDeviceList() {
-        Log.d(TAG, "start!")
-        if (mUsbManager == null) {
-            Log.d(TAG, "mUsbManager is null")
-            return
-        }
-        if (mUsbDevice != null) {
-            Log.d(TAG, "usbdevice is not null!")
-            return
-        }
-
-        val deviceList = mUsbManager!!.deviceList
-        val deviceIter: Iterator<UsbDevice> = deviceList.values.iterator()
-        while (deviceIter.hasNext()) {
-            val _device = deviceIter.next()
-            if (_device.vendorId == 0x16d1) {
-                Log.d(TAG, "found suprema usb device")
-                mUsbDevice = _device
-                if (mUsbManager!!.hasPermission(mUsbDevice) == false) {
-                    Log.d(TAG, "This device need to Usb Permission!")
-                    mHandler.sendEmptyMessage(REQUEST_USB_PERMISSION)
-                } else {
-                    Log.d(TAG,"This device alread have USB permission! please activate this device.")
-                    // _rsApi.deviceAttached(mUsbDevice)
-                    mHandler.sendEmptyMessage(ACTIVATE_USB_DEVICE)
-                }
-            } else {
-                Log.d(TAG,"This device is not suprema device!  : " + _device.vendorId)
-            }
-        }
-    }
-
-    private fun setEnableMenuForDevice() {
-        Log.d(TAG, "START!")
-        setInitPreference()
-    }
-
-    private fun setInitPreference() {
-        //HW LFD
-        val _device: UsbDevice? = mUsbDevice
-        if (_device == null) {
-            Logger.e("No Usb Device. Return.")
-            return
-        }
-
-        val _bioMiniDevice: IBioMiniDevice? = mCurrentDevice
-        if (_bioMiniDevice == null) {
-            Logger.e("No BioMini Device. Return.")
-            return
-        }
-    }
-
-    private fun removeDevice() {
-        Log.d(TAG, "removeDevice()")
-        if (mBioMiniFactory != null) {
-            mBioMiniFactory!!.removeDevice(mUsbDevice)
-            mBioMiniFactory!!.close()
-        }
-
-        mUsbDevice = null
-        mCurrentDevice = null
-        clearDeviceInfoView()
-        cleareViewForCapture()
-        clearSharedPreferenceData()
-    }
-
-    inner class UserData(var name: String, data: ByteArray, len: Int) {
-        var template: ByteArray = data.copyOf(len)
-    }
-
-    fun getContext(): Context { return mContext }
-
-    private fun initDataStorage() {
-        Logger.d("START!")
-        mDataStorage = DataStorage()
-        mDataStorage.init(mContext)
+        // private const val BioMiniSlim3 = 0x0460
+        // private const val BioMiniSlim3HID = 0x0423
     }
 
     @SuppressLint("SetTextI18n")
@@ -424,9 +194,10 @@ class BiometriaUrovoActivity : AppCompatActivity() {
         mContext = this@BiometriaUrovoActivity
         sharedPreference = SharedPreference(mContext)
 
-        mUsbHostMode = true // TEMP
+        // mUsbHostMode = true // TEMP
 
         OtgUtils.setPOGOPINEnable(true)
+
         initDataStorage()
 
         mButtonScan = findViewById<View>(R.id.btnScan) as Button
@@ -439,7 +210,7 @@ class BiometriaUrovoActivity : AppCompatActivity() {
         mFingerImageValidate = findViewById<View>(R.id.imgFingerValidate) as ImageView
 
         // usbHostCtx = UsbDeviceDataExchangeImpl(this@BiometriaUrovoActivity, mHandler) // DELETE
-        SyncDir = getExternalFilesDir(null) // TEMP
+        // SyncDir = getExternalFilesDir(null) // TEMP
 
         requestWakeLock()
 
@@ -454,7 +225,7 @@ class BiometriaUrovoActivity : AppCompatActivity() {
         mDedo = intent.getIntExtra("dedo", 0)
         mPerfil!!.text = intent.getStringExtra("perfil")
         mPerfilSelecionado = intent.getStringExtra("perfil")
-        verifyFingerBioValidate(mDedo)
+
 
         if (mCodigoPessoaHap <= 0 || mNomeBio!!.text == null || mDedo < -1
             || mDedo > 10 || mPerfil == null) {
@@ -463,22 +234,23 @@ class BiometriaUrovoActivity : AppCompatActivity() {
         }
 
         if (mCurrentDevice == null) {
+            mScannerInfo!!.text = mContext.resources.getString(R.string.error_device_not_conneted)
             setLogInTextView(mContext.resources.getString(R.string.error_device_not_conneted))
-            // return
+            runOnUiThread { setUiClickable(false) }
         }
 
-        val err_other_capture_running = mContext.resources.getString(R.string.error_other_capture_runnging)
+        verifyFingerBioValidate(mDedo)
 
         mButtonScan!!.setOnClickListener {
-            // mButtonScan!!.isEnabled = false
-            // mButtonCancel!!.isEnabled = false
+            runOnUiThread { setUiClickable(false) }
             if (mCurrentDevice!!.isCapturing) {
-                setLogInTextView(err_other_capture_running)
-                setUiClickable(false)
+                val err = mContext.resources.getString(R.string.error_other_capture_runnging)
+                setLogInTextView(err)
+                runOnUiThread { setUiClickable(false) }
                 // return@setOnClickListener
             }
 
-            Log.d(TAG, "bt_capturesingle clicked!")
+            Log.d(TAG, "START! <mButtonScan>")
             doSinlgeCapture()
         }
 
@@ -488,10 +260,8 @@ class BiometriaUrovoActivity : AppCompatActivity() {
             finish()
         }
 
-        // startScanBio()
-
         initUsbListener()
-        addDeviceToUsbDeviceList() // COMMENT
+        addDeviceToUsbDeviceList()
     }
 
     override fun onPostResume() {
@@ -545,6 +315,32 @@ class BiometriaUrovoActivity : AppCompatActivity() {
 
     }
 
+    @Deprecated("Deprecated in Java")
+    @SuppressLint("SetTextI18n")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+
+        showToast("onActivityResult")
+
+        if (data != null) {
+            showToast(data.getStringExtra("nome").toString())
+        }
+
+        when (requestCode) {
+            REQUEST_FILE_FORMAT -> {
+                if (resultCode == RESULT_OK) {
+                    // Get the file format
+                    val extraString = data!!.extras!!.getStringArray(SelectFileFormatActivity.EXTRA_FILE_FORMAT)
+                    val fileFormat = extraString!![0]
+                    val fileName = extraString[1]
+                    saveImageByFileFormat(fileFormat, fileName)
+                } else {
+                    mMessage!!.text = Constants.CANCELLED
+                }
+            }
+        }
+    }
+
     override fun onRequestPermissionsResult(
         requestCode: Int,
         permissions: Array<out String>,
@@ -557,13 +353,155 @@ class BiometriaUrovoActivity : AppCompatActivity() {
         }
     }
 
-    private fun setUiClickable(isClickable: Boolean) {
-        Log.d(TAG, "isClickable = $isClickable")
-        // Code: mCaptureSingleButton.setClickable(isClickable);
+    // The Handler that gets information back from the Scan
+    private val mHandler = @SuppressLint("HandlerLeak")
+
+    object : Handler() {
+        @SuppressLint("SetTextI18n")
+        override fun handleMessage(msg: Message) {
+            super.handleMessage(msg)
+            when (msg.what) {
+                ACTIVATE_USB_DEVICE -> {
+                    if (mUsbDevice != null) Log.d(TAG, "ACTIVATE_USB_DEVICE : " + mUsbDevice!!.deviceName)
+                    createBioMiniDevice()
+                }
+
+                REMOVE_USB_DEVICE -> {
+                    Log.d(TAG, "REMOVE_USB_DEVICE")
+                    removeDevice()
+                }
+
+                UPDATE_DEVICE_INFO -> {
+                    Log.d(TAG, "UPDATE_DEVICE_INFO")
+                }
+
+                REQUEST_USB_PERMISSION -> {
+                    Log.d(TAG, "REQUEST_USB_PERMISSION")
+                    mPermissionIntent = PendingIntent.getBroadcast(mContext, 0, Intent(ACTION_USB_PERMISSION), 0)
+                    mUsbManager!!.requestPermission(mUsbDevice, mPermissionIntent)
+                }
+
+                MAKE_DELAY_1SEC -> {
+                    Log.d(TAG, "MAKE_DELAY_1SEC")
+                    try {
+                        Thread.sleep(1000)
+                    } catch (e: InterruptedException) {
+                        e.printStackTrace()
+                    }
+                }
+
+                ADD_DEVICE -> {
+                    Log.d(TAG, "ADD_DEVICE")
+                    addDeviceToUsbDeviceList()
+                }
+
+                CLEAR_VIEW_FOR_CAPTURE -> {
+                    Log.d(TAG, "CLEAR_VIEW_FOR_CAPTURE")
+                    cleareViewForCapture()
+                }
+
+                SET_TEXT_LOGVIEW -> {
+                    Log.d(TAG, "SET_TEXT_LOGVIEW")
+                    Log.d(TAG, msg.obj.toString())
+                }
+
+                MAKE_TOAST -> {
+                    Log.d(TAG, "MAKE_TOAST : " + msg.obj)
+                    showToast(msg.obj.toString())
+                }
+
+                SHOW_CAPTURE_IMAGE_DEVICE -> {
+                    Log.d(TAG, "SHOW_CAPTURE_IMAGE_DEVICE")
+                    var _captureImgDev = msg.obj as Bitmap?
+                    _captureImgDev = replaceBitmapColor(_captureImgDev, Color.argb(0, 0, 0, 0))
+                    _captureImgDev = getAlphaBitmap(_captureImgDev, Color.BLACK)
+                    mFingerImage?.setImageBitmap(_captureImgDev) // mImageView.setImageBitmap(_captureImgDev)
+                }
+            }
+        }
+    }
+
+    private fun addDeviceToUsbDeviceList() {
+        Log.d(TAG, "start!")
+        if (mUsbManager == null) {
+            Log.d(TAG, "mUsbManager is null")
+            return
+        }
+        if (mUsbDevice != null) {
+            Log.d(TAG, "usbdevice is not null!")
+            return
+        }
+
+        val deviceList = mUsbManager!!.deviceList
+        val deviceIter: Iterator<UsbDevice> = deviceList.values.iterator()
+        while (deviceIter.hasNext()) {
+            val device = deviceIter.next()
+            Log.d(TAG, "Device: $device")
+            if (device.vendorId == 0x16d1) {
+                Log.d(TAG, "found suprema usb device")
+                mUsbDevice = device
+                if (!mUsbManager!!.hasPermission(mUsbDevice)) {
+                    Log.d(TAG, "This device need to Usb Permission!")
+                    mHandler.sendEmptyMessage(REQUEST_USB_PERMISSION)
+                } else {
+                    Log.d(TAG,"This device alread have USB permission! please activate this device.")
+                    mHandler.sendEmptyMessage(ACTIVATE_USB_DEVICE)
+                }
+            } else {
+                Log.d(TAG,"This device is not suprema device!  : " + device.vendorId)
+            }
+        }
+    }
+
+    private fun initDataStorage() {
+        Logger.d("START!")
+        mDataStorage = DataStorage()
+        mDataStorage.init(mContext)
+    }
+
+    private fun setInitPreference() {
+        Log.d(TAG, "START! <setInitPreference>")
+
+        //HW LFD
+        val device: UsbDevice? = mUsbDevice
+        if (device == null) {
+            Logger.e("No Usb Device. Return.")
+            Log.d(TAG, "No Usb Device. Return.")
+            return
+        }
+
+        val bioMiniDevice: IBioMiniDevice? = mCurrentDevice
+        if (bioMiniDevice == null) {
+            Logger.e("No BioMini Device. Return.")
+            Log.d(TAG, "No BioMini Device. Return.")
+            return
+        }
+    }
+
+    private fun removeDevice() {
+        Log.d(TAG, "removeDevice()")
+        if (mBioMiniFactory != null) {
+            mBioMiniFactory!!.removeDevice(mUsbDevice)
+            mBioMiniFactory!!.close()
+        }
+
+        mUsbDevice = null
+        mCurrentDevice = null
+        clearDeviceInfoView()
+        cleareViewForCapture()
+        clearSharedPreferenceData()
+    }
+
+    inner class UserData(var name: String, data: ByteArray, len: Int) {
+        var template: ByteArray = data.copyOf(len)
+    }
+
+    private fun setUiClickable(isClickable: Boolean = true) {
+        mButtonScan!!.isEnabled = isClickable
     }
 
     @Synchronized
-    fun setLogInTextView(msg: String) {
+    private fun setLogInTextView(msg: String) {
         sendMsgToHandler(SET_TEXT_LOGVIEW, msg)
     }
 
@@ -586,23 +524,6 @@ class BiometriaUrovoActivity : AppCompatActivity() {
         msg.what = what
         msg.obj = objToSend
         mHandler.sendMessage(msg)
-    }
-
-    private fun checkCurrentSystemTheme() {
-        val currentNightMode = mContext.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
-        when (currentNightMode) {
-            Configuration.UI_MODE_NIGHT_NO -> {
-                // Night mode is not active, we're using the light theme
-                Log.d(TAG, "current theme is UI_MODE_NIGHT_NO")
-                // mCurrentNightMode = false
-            }
-
-            Configuration.UI_MODE_NIGHT_YES -> {
-                // Night mode is active, we're using dark theme
-                Log.d(TAG, "current theme is UI_MODE_NIGHT_YES")
-                // mCurrentNightMode = true
-            }
-        }
     }
 
     @SuppressLint("UnspecifiedRegisterReceiverFlag")
@@ -647,8 +568,9 @@ class BiometriaUrovoActivity : AppCompatActivity() {
                     Log.d(TAG, "mUsbReceiver——ACTION_USB_DEVICE_DETACHED")
                     if (ACTION_USB_STRING != action) {
                         ACTION_USB_STRING = action
-                        // setLogInTextView(resources.getString(R.string.usb_detached))
-                        // mViewPager.setCurrentItem(0)
+                        mScannerInfo!!.text = resources.getString(R.string.usb_detached)
+                        setLogInTextView(resources.getString(R.string.usb_detached))
+                        runOnUiThread { setUiClickable(false) }
                         removeDevice()
                     }
                 }
@@ -674,11 +596,8 @@ class BiometriaUrovoActivity : AppCompatActivity() {
             fingerState: FingerState,
         ): Boolean {
             Log.d(TAG, "onCaptureEx()  : " + mCaptureOption.captureFuntion.toString())
-
-            if (capturedTemplate != null) {
-                Log.d(TAG,"onCaptureEx()  TemplateData is not null!")
-                mTemplateData = capturedTemplate
-            }
+            Log.d(TAG,"onCaptureEx()  TemplateData is not null!")
+            mTemplateData = capturedTemplate
 
             if (option.captureFuntion == IBioMiniDevice.CaptureFuntion.ENROLLMENT && mTemplateData != null) {
                 Log.d(TAG,"onCaptureEx()  register user template data.")
@@ -725,7 +644,8 @@ class BiometriaUrovoActivity : AppCompatActivity() {
                 }
             }
 
-            // if((option.captureFuntion != IBioMiniDevice.CaptureFuntion.START_CAPTURING && option.captureFuntion != IBioMiniDevice.CaptureFuntion.NONE))
+            // if((option.captureFuntion != IBioMiniDevice.CaptureFuntion.START_CAPTURING
+            // && option.captureFuntion != IBioMiniDevice.CaptureFuntion.NONE))
 
             if (capturedTemplate != null) {
                 Log.d(TAG,"onCaptureEx()  check additional capture result.")
@@ -771,12 +691,13 @@ class BiometriaUrovoActivity : AppCompatActivity() {
             Log.d(TAG,"onCaptureEx()  capture time = " + (System.currentTimeMillis() - mCaptureStartTime))
             sendMsgToHandler(SHOW_CAPTURE_IMAGE_DEVICE, capturedImage)
 
-            if (option.captureFuntion == IBioMiniDevice.CaptureFuntion.CAPTURE_SINGLE || option.captureFuntion == IBioMiniDevice.CaptureFuntion.ENROLLMENT || option.captureFuntion == IBioMiniDevice.CaptureFuntion.VERIFY) {
-                Log.d(TAG,"onCaptureEx()  set ui event is available.")
-
-                // mViewPager.setUserInputEnabled(true)
-                // setUiClickable(true)
+            if (option.captureFuntion == IBioMiniDevice.CaptureFuntion.CAPTURE_SINGLE
+                || option.captureFuntion == IBioMiniDevice.CaptureFuntion.ENROLLMENT
+                || option.captureFuntion == IBioMiniDevice.CaptureFuntion.VERIFY) {
+                Log.d(TAG,"onCaptureEx() set ui event is available.")
+                runOnUiThread { setUiClickable() }
             }
+
             return true
         }
 
@@ -794,16 +715,17 @@ class BiometriaUrovoActivity : AppCompatActivity() {
                 setLogInTextView(mCaptureOption.captureFuntion.name + " is fail by " + error)
                 setLogInTextView("Please try again.")
             }
-
-            // mViewPager.setUserInputEnabled(true)
-            // setUiClickable(true)
+            runOnUiThread { setUiClickable() }
         }
     }
 
+    @SuppressLint("SetTextI18n")
     private fun createBioMiniDevice() {
         Log.d(TAG, "createBioMiniDevice() ")
+
         if (mUsbDevice == null) {
             setLogInTextView(resources.getString(R.string.error_device_not_conneted))
+            runOnUiThread { setUiClickable(false) }
             return
         }
 
@@ -826,38 +748,43 @@ class BiometriaUrovoActivity : AppCompatActivity() {
         // Log.d(TAG, "_transferMode : $_transferMode")
         // setTransferMode(_transferMode, false)
 
-        val _result = (mBioMiniFactory as BioMiniFactory).addDevice(mUsbDevice)
+        val result = (mBioMiniFactory as BioMiniFactory).addDevice(mUsbDevice)
 
-        if (_result) {
+        if (result) {
             mCurrentDevice = (mBioMiniFactory as BioMiniFactory).getDevice(0)
             if (mCurrentDevice != null) {
+                // Log.d(TAG, "mCurrentDevice attached : $mCurrentDevice")
+                mScannerInfo!!.text = "${resources.getString(R.string.device_attached)} : ${mCurrentDevice!!.deviceInfo.deviceName}"
                 setLogInTextView(resources.getString(R.string.device_attached))
-                Log.d(TAG, "mCurrentDevice attached : $mCurrentDevice")
-                // mViewPager.setCurrentItem(0) // DELETE
                 runOnUiThread {
                     if (mCurrentDevice != null /*&& mCurrentDevice.getDeviceInfo() != null*/) {
+                        Log.d(TAG, "createBioMiniDevice : ${mCurrentDevice!!.deviceInfo.deviceName}")
                         // mDeviceTextView.setText(mCurrentDevice!!.deviceInfo.deviceName)
                         // mToolbar.setTitle(mCurrentDevice!!.deviceInfo.deviceName)
                         // mSerialNumTextView.setText(mCurrentDevice!!.deviceInfo.deviceSN)
                         // mFwVersionTextView.setText(mCurrentDevice!!.deviceInfo.versionFW)
                         // mSdkInfoTextView.setText(mBioMiniFactory.getSdkVersionInfo())
+
+                        /*
                         if (mCurrentDevice!!.deviceInfo.scannerType.deviceClass == IBioMiniDevice.ScannerClass.HID_DEVICE) {
+                            Log.d(TAG, "createBioMiniDevice : ${mCurrentDevice!!.deviceInfo.scannerType.name}")
                             // mFwVersionTextView.setVisibility(View.VISIBLE)
                             // mFwVersionTextViewMenu.setVisibility(View.VISIBLE)
                             // mFwVersionTextView.setText(mCurrentDevice!!.deviceInfo.versionFW)
                         } else {
+                            Log.d(TAG, "createBioMiniDevice : ELSE")
                             // mFwVersionTextView.setVisibility(View.GONE)
                             // mFwVersionTextViewMenu.setVisibility(View.GONE)
                         }
+                        */
 
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                             requestWritePermission()
                         }
 
-                        setEnableMenuForDevice()
+                        setInitPreference()
                         getDefaultParameterFromDevice()
                         cleareImageView()
-                        // cleareLogView() // DELETE
                         doSinlgeCapture()
                     }
                 }
@@ -871,12 +798,12 @@ class BiometriaUrovoActivity : AppCompatActivity() {
     }
 
     private fun handleDevChange(event: DeviceChangeEvent, dev: Any) {
-        Log.d(TAG, "START!")
+        Log.d(TAG, "START! <handleDevChange>")
     }
 
     @RequiresApi(api = Build.VERSION_CODES.M)
     private fun requestWritePermission() {
-        Log.d(TAG, "Start!")
+        Log.d(TAG, "START! <requestWritePermission>")
         if (checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(
                 arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
@@ -913,17 +840,13 @@ class BiometriaUrovoActivity : AppCompatActivity() {
         // Code... mDeviceTextView.setText("")
     }
 
-    private fun cleareLogView() {
-        // if (mLogView != null) mLogView.setText(null)
-    }
-
     private fun cleareImageView() {
-        // if (mImageView != null) mImageView.setImageBitmap(null)
+         if (mFingerImage != null) mFingerImage?.setImageBitmap(null) // mImageView.setImageBitmap(null)
+
     }
 
     private fun cleareViewForCapture() {
         cleareImageView()
-        cleareLogView()
     }
 
     // TODO
@@ -934,7 +857,7 @@ class BiometriaUrovoActivity : AppCompatActivity() {
         mCaptureOption.captureFuntion = IBioMiniDevice.CaptureFuntion.CAPTURE_SINGLE
         mCaptureOption.extractParam.captureTemplate = true
         cleareViewForCapture()
-        // mViewPager.setUserInputEnabled(false) // DELETE
+        mScannerInfo!!.text = mCurrentDevice!!.deviceInfo.deviceName
         setLogInTextView(resources.getString(R.string.toast_viewpager_capturing))
         if (mCurrentDevice != null) {
             val result = mCurrentDevice!!.captureSingle(
@@ -951,7 +874,6 @@ class BiometriaUrovoActivity : AppCompatActivity() {
         mCaptureOption.extractParam.captureTemplate = false
         mCaptureOption.captureFuntion = IBioMiniDevice.CaptureFuntion.START_CAPTURING
         cleareViewForCapture()
-        // mViewPager.setUserInputEnabled(false) // DELETE
         setLogInTextView(resources.getString(R.string.toast_viewpager_capturing))
         if (mCurrentDevice != null) {
             result = mCurrentDevice!!.startCapturing(
@@ -970,7 +892,6 @@ class BiometriaUrovoActivity : AppCompatActivity() {
         mCaptureOption.extractParam.captureTemplate = true
         mCaptureOption.captureFuntion = IBioMiniDevice.CaptureFuntion.CAPTURE_AUTO
         cleareViewForCapture()
-        // mViewPager.setUserInputEnabled(false) // DELETE
         mCaptureOption.frameRate = IBioMiniDevice.FrameRate.LOW
         setLogInTextView(resources.getString(R.string.toast_viewpager_capturing))
         if (mCurrentDevice != null) {
@@ -985,11 +906,10 @@ class BiometriaUrovoActivity : AppCompatActivity() {
         Thread(Runnable {
             if (mCurrentDevice != null) {
                 // mCaptureOption.captureFuntion = IBioMiniDevice.CaptureFuntion.NONE;
-                if (mCurrentDevice!!.isCapturing == false) {
+                if (!mCurrentDevice!!.isCapturing) {
                     setLogInTextView("Capture Function is already aborted.")
                     mCaptureOption.captureFuntion = IBioMiniDevice.CaptureFuntion.NONE
-                    // DELETE mViewPager.setUserInputEnabled(true)
-                    // DELETE setUiClickable(true)
+                    runOnUiThread { setUiClickable() }
                     isAbortCapturing = false
                     return@Runnable
                 }
@@ -1001,15 +921,14 @@ class BiometriaUrovoActivity : AppCompatActivity() {
                     nRetryCount++;
                 }
                 */
-                Log.d(TAG, "run: abortCapturing : $result")
+                Log.d(TAG, "Run: abortCapturing : $result")
                 if (result == 0) {
                     if (mCaptureOption.captureFuntion != IBioMiniDevice.CaptureFuntion.NONE) setLogInTextView(
                         mCaptureOption.captureFuntion.name + " is aborted."
                     )
 
                     mCaptureOption.captureFuntion = IBioMiniDevice.CaptureFuntion.NONE
-                    // DELETE mViewPager.setUserInputEnabled(true)
-                    // DELETE setUiClickable(true)
+                    runOnUiThread { setUiClickable() }
                     isAbortCapturing = false
                 } else {
                     /*
@@ -1035,7 +954,7 @@ class BiometriaUrovoActivity : AppCompatActivity() {
             val bmp = mCurrentDevice!!.captureImageAsBmp
 
             val imageEncoded: String = encodeImageToBase64(bmp)
-            val removerQuebradeLinha: String = replaceQuebradeLinha(imageEncoded)
+            val lineBreakRemover: String = replaceLineBreak(imageEncoded)
 
             if (bmp == null) {
                 Log.d(TAG, "<<ERROR>> Cannot get BMP buffer")
@@ -1063,7 +982,7 @@ class BiometriaUrovoActivity : AppCompatActivity() {
             val wsq = mCurrentDevice!!.getCaptureImageAsWsq(_width, _height, 3.5f, 0 /* 0 or 180 */)
 
             val imageEncoded: String = encodeImageToBase64(wsq)
-            val removerQuebradeLinha: String = replaceQuebradeLinha(imageEncoded)
+            val lineBreakRemover: String = replaceLineBreak(imageEncoded)
 
             if (wsq == null) {
                 Log.d(TAG, "<<ERROR>> Cannot get WSQ buffer")
@@ -1563,8 +1482,8 @@ class BiometriaUrovoActivity : AppCompatActivity() {
         return Base64.encodeToString(imageBytes, Base64.DEFAULT)
     }
 
-    private fun replaceQuebradeLinha(imgGerada: String): String {
-        return imgGerada.replace("\n", "")
+    private fun replaceLineBreak(imgGen: String): String {
+        return imgGen.replace("\n", "")
     }
 
     @SuppressLint("SetTextI18n")
@@ -1585,13 +1504,13 @@ class BiometriaUrovoActivity : AppCompatActivity() {
     }
 
     @SuppressLint("SetTextI18n")
-    private fun SaveImageByFileFormat(fileFormat: String, fileName: String) {
+    private fun saveImageByFileFormat(fileFormat: String, fileName: String) {
         if (fileFormat.compareTo("WSQ") == 0) {
+            /*
             val devScan = Scanner()
 
             val bRet: Boolean = if (mUsbHostMode) {
-//                devScan.OpenDeviceOnInterfaceUsbHost(usbHostCtx)
-                true // TEMP
+                devScan.OpenDeviceOnInterfaceUsbHost(usbHostCtx)
             } else {
                 devScan.OpenDevice()
             }
@@ -1600,6 +1519,7 @@ class BiometriaUrovoActivity : AppCompatActivity() {
                 mMessage!!.text = devScan.GetErrorMessage()
                 return
             }
+            */
 
             // val wsqImg = ByteArray(mImageWidth * mImageHeight)
             // val hDevice = devScan.GetDeviceHandle()
@@ -1629,11 +1549,13 @@ class BiometriaUrovoActivity : AppCompatActivity() {
             }
             */
 
+            /*
             if (mUsbHostMode) {
                 devScan.CloseDeviceUsbHost()
             } else {
                 devScan.CloseDevice()
             }
+            */
 
             return
         }
@@ -1652,30 +1574,79 @@ class BiometriaUrovoActivity : AppCompatActivity() {
 
     }
 
-    @Deprecated("Deprecated in Java")
-    @SuppressLint("SetTextI18n")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
+    private fun getAlphaBitmap(mBitmap: Bitmap?, mColor: Int): Bitmap? {
+        if (mBitmap == null) return null
+        val mAlphaBitmap = createBitmap(mBitmap.width, mBitmap.height)
+        val mBitmapWidth = mAlphaBitmap.width
+        val mBitmapHeight = mAlphaBitmap.height
 
-        showToast("onActivityResult")
-
-        if (data != null) {
-            showToast(data.getStringExtra("nome").toString())
-        }
-
-        when (requestCode) {
-            REQUEST_FILE_FORMAT -> {
-                if (resultCode == RESULT_OK) {
-                    // Get the file format
-                    val extraString = data!!.extras!!.getStringArray(SelectFileFormatActivity.EXTRA_FILE_FORMAT)
-                    val fileFormat = extraString!![0]
-                    val fileName = extraString[1]
-                    SaveImageByFileFormat(fileFormat, fileName)
-                } else {
-                    mMessage!!.text = Constants.CANCELLED
+        for (i in 0 until mBitmapHeight) {
+            for (j in 0 until mBitmapWidth) {
+                val color = mBitmap[j, i]
+                if (color != mColor) {
+                    mAlphaBitmap[j, i] = color
                 }
             }
         }
+
+        return mAlphaBitmap
+    }
+
+    private fun changePng(img: Bitmap): Bitmap {
+        val width = img.width
+        val height = img.height
+        val pixels = IntArray(width * height)
+
+        img.getPixels(pixels, 0, width, 0, 0, width, height)
+
+        for (i in 0 until height) {
+            for (j in 0 until width) {
+                val color = pixels[width * i + j]
+                if (color != Color.TRANSPARENT) {
+                    val r = Color.red(color)
+                    val g = Color.green(color)
+                    val b = Color.blue(color)
+                    val al = Color.alpha(color)
+
+                    pixels[width * i + j] = Color.argb(al, Color.red(Color.RED), 0, 0)
+                }
+            }
+        }
+
+        val result = createBitmap(width, height)
+        result.setPixels(pixels, 0, width, 0, 0, width, height)
+        return result
+    }
+
+    private fun replaceBitmapColor(srcBitmap: Bitmap?, color: Int): Bitmap? {
+        if (srcBitmap == null) return srcBitmap
+        val result = srcBitmap.copy(Bitmap.Config.ARGB_8888, true)
+        val nWidth = result.width
+        val nHeight = result.height
+        for (y in 0 until nHeight) for (x in 0 until nWidth) {
+            val nPixelColor = result[x, y]
+
+            val r = Color.red(nPixelColor)
+            val g = Color.green(nPixelColor)
+            val b = Color.blue(nPixelColor)
+            val a = Color.alpha(nPixelColor)
+
+            if ((0 <= r && r < 180)
+                && (0 <= g && g < 180)
+                && (0 <= b && b < 180)
+            ) {
+                val newColor = Color.argb(
+                    a,
+                    Color.red(color) + (Math.random() * 10).toInt(),
+                    Color.green(color),
+                    Color.blue(color)
+                )
+                result[x, y] = newColor
+            } else {
+                result[x, y] = Color.TRANSPARENT
+            }
+        }
+        return result
     }
 
     private fun showToast(msg: String) {
