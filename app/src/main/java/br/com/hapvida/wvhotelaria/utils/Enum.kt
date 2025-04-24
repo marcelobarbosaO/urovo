@@ -12,8 +12,8 @@ enum class DataSourceEnv {
 }
 
 enum class VerificacaoBioFace(val value: Int) {
-    POSITIVA(2), // Verificação positiva
-    NEGATIVA(3), // Verificação negativa
+    POSITIVA(2), // Verificação Positiva
+    NEGATIVA(3), // Verificação Negativa
     PESSOA_NAO_ENCONTRADA(8),
     ROSTO_NAO_ENCONTRADO(10),
     CADASTRO_BIO_NAO_ENCONTRADO(9),
@@ -21,6 +21,12 @@ enum class VerificacaoBioFace(val value: Int) {
 }
 
 enum class ConsultaBioFace(val value: Int) {
-    POSITIVA(5), // Pessoa cadastrada􏰍􏰁
-    NEGATIVA(4) // Pessoa não Cadastrada
+    POSITIVA(5), // Pessoa Cadastrada
+    NEGATIVA(4) // Pessoa Não Cadastrada
+}
+
+enum class DeviceType {
+    DEVICE_UROVO,
+    DEVICE_SAMSUNG,
+    UNKNOWN
 }
