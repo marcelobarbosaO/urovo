@@ -18,8 +18,8 @@ android {
         //noinspection ExpiredTargetSdkVersion
         targetSdk 30
         // multiDexEnabled true
-        versionCode 2
-        versionName "2.4.0"
+        versionCode 3
+        versionName "2.5.0"
         // versionName getAppVersion()
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
