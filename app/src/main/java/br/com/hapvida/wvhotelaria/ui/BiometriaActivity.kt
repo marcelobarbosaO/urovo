@@ -4,7 +4,12 @@ import SelectFileFormatActivity
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
-import android.graphics.*
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
+import android.graphics.Paint
 import android.os.Bundle
 import android.os.Handler
 import android.os.Message
@@ -17,12 +22,17 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import br.com.hapvida.wvhotelaria.utils.Settings
 import br.com.hapvida.wvhotelaria.R
-import br.com.hapvida.wvhotelaria.futronictech.*
+import br.com.hapvida.wvhotelaria.futronictech.FPScan
+import br.com.hapvida.wvhotelaria.futronictech.MyBitmapFile
 import br.com.hapvida.wvhotelaria.model.CadastroOnlineBiometria
 import br.com.hapvida.wvhotelaria.model.response.ResponseBiometriaOnline
-import br.com.hapvida.wvhotelaria.utils.*
+import br.com.hapvida.wvhotelaria.utils.BancoEnv
+import br.com.hapvida.wvhotelaria.utils.Constants
+import br.com.hapvida.wvhotelaria.utils.NetworkUtils
+import br.com.hapvida.wvhotelaria.utils.Settings
+import br.com.hapvida.wvhotelaria.utils.SharedPreference
+import br.com.hapvida.wvhotelaria.utils.StatusCode
 import com.futronictech.Scanner
 import com.futronictech.UsbDeviceDataExchangeImpl
 import com.google.gson.Gson
@@ -33,7 +43,6 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
 import java.io.FileOutputStream
-import java.util.*
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
@@ -373,10 +382,10 @@ class BiometriaActivity : AppCompatActivity() {
 
     private fun verificarConectividade() {
         connect = NetworkUtils().verifyAvailableNetwork(this@BiometriaActivity)
-        if (!connect) showSimpleAlert(Constants.PRECISA_INTERNET_VALIDAR_BIO_FACIAL)
+        if (!connect) showSimpleAlert(Constants.PRECISA_INTERNET_VALIDAR_BIOMETRIA)
     }
 
-    fun validarOnlineBiometria(bodyCadastroOnlineBiometria: CadastroOnlineBiometria) {
+    private fun validarOnlineBiometria(bodyCadastroOnlineBiometria: CadastroOnlineBiometria) {
         Thread(Runnable {
             try {
                 val client = OkHttpClient.Builder()
@@ -516,11 +525,12 @@ class BiometriaActivity : AppCompatActivity() {
 
     }
 
+    @Deprecated("Deprecated in Java")
     @SuppressLint("SetTextI18n")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
 
-        showToast("onActivityResult")
+        // showToast("onActivityResult")
 
         if (data != null) {
             showToast(data.getStringExtra("nome").toString())

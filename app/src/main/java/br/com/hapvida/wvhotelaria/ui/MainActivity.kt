@@ -25,6 +25,8 @@ import br.com.hapvida.wvhotelaria.utils.AutoTime
 import br.com.hapvida.wvhotelaria.utils.Constants
 import br.com.hapvida.wvhotelaria.utils.Constants.Companion.CACHE_LIMPO_SUCESSO
 import br.com.hapvida.wvhotelaria.utils.Constants.Companion.FALHA_LIMPAR_CACHE
+import br.com.hapvida.wvhotelaria.utils.DeviceIdentifier
+import br.com.hapvida.wvhotelaria.utils.DeviceType
 import br.com.hapvida.wvhotelaria.utils.NetworkUtils
 import br.com.hapvida.wvhotelaria.utils.Permissions
 import br.com.hapvida.wvhotelaria.utils.Settings
@@ -41,6 +43,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private lateinit var updateManager: UpdateManager
+    private lateinit var deviceIdentifier: DeviceIdentifier
+
 
     private var connect: Boolean = false
     private var urlBase: String? = null
@@ -67,6 +71,7 @@ class MainActivity : AppCompatActivity() {
         verifyAutoTime()
 
         updateManager = UpdateManager(this@MainActivity)
+        deviceIdentifier = DeviceIdentifier(this@MainActivity)
 
         webView = findViewById(R.id.webView)
         webView?.settings?.javaScriptEnabled = true
@@ -187,6 +192,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         webView?.webViewClient = object : WebViewClient() {
+            @Deprecated("Deprecated in Java")
             override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean {
                 view.loadUrl(url)
                 return false
@@ -287,17 +293,30 @@ class MainActivity : AppCompatActivity() {
         fun initDigitalBiometrics(jsonData: String) {
             try {
                 val data = JSONObject(jsonData)
-                startDigitalBiometrics(
-                    data.getLong("cdPessoaHap"),
-                    data.getString("nome").uppercase(),
-                    data.getInt("dedo"),
-                    data.getString("perfil").uppercase()
-                )
+                val device: DeviceType = deviceIdentifier.getDeviceType()
+                Log.d(TAG, device.toString())
+
+                if (!deviceIdentifier.isDeviceBrandUrovo()) {
+                    startDigitalBiometrics(
+                        data.getLong("cdPessoaHap"),
+                        data.getString("nome").uppercase(),
+                        data.getInt("dedo"),
+                        data.getString("perfil").uppercase()
+                    )
+                } else {
+                    startDigitalBiometricsDT50(
+                        data.getLong("cdPessoaHap"),
+                        data.getString("nome").uppercase(),
+                        data.getInt("dedo"),
+                        data.getString("perfil").uppercase()
+                    )
+                }
             } catch (e: Exception) {
                 Log.e(TAG, e.toString())
             }
         }
 
+        /*
         @JavascriptInterface
         fun initDigitalBiometricsDT50(jsonData: String) {
             try {
@@ -312,6 +331,7 @@ class MainActivity : AppCompatActivity() {
                 Log.e(TAG, e.toString())
             }
         }
+        */
 
         @JavascriptInterface
         fun initDigitalBiometricsC66(jsonData: String) {
