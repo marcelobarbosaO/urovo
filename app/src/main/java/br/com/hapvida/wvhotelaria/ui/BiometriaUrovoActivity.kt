@@ -1,6 +1,5 @@
 package br.com.hapvida.wvhotelaria.ui
 
-import SelectFileFormatActivity
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -71,6 +70,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.util.concurrent.TimeUnit
 import br.com.hapvida.wvhotelaria.utils.BancoEnv
+import android.net.Uri
 
 @Suppress("DEPRECATED_IDENTITY_EQUALS")
 class BiometriaUrovoActivity : AppCompatActivity() {
@@ -248,9 +248,11 @@ class BiometriaUrovoActivity : AppCompatActivity() {
         }
 
         verifyFingerBioValidate(mDedo)
+        verifyBackHostMode(mContext)
 
         mButtonScan!!.setOnClickListener {
             verificarConectividade()
+            verifyBackHostMode(mContext)
             runOnUiThread { setUiClickable(false) }
             if (mCurrentDevice!!.isCapturing) {
                 val err = mContext.resources.getString(R.string.error_other_capture_runnging)
@@ -259,7 +261,7 @@ class BiometriaUrovoActivity : AppCompatActivity() {
                 // return@setOnClickListener
             }
 
-            Log.d(TAG, "START! <mButtonScan>")
+            // Log.d(TAG, "START! <mButtonScan>")
             doSinlgeCapture()
         }
 
@@ -402,6 +404,32 @@ class BiometriaUrovoActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    fun getBackHostModeFlag(context: Context): Boolean {
+        val uri: Uri = "content://settings/system/".toUri()
+        val projection = arrayOf("value")
+        val selection = "name=?"
+        val selectionArgs = arrayOf("sys.docker.function")
+        var backHostMode = false
+
+        context.contentResolver.query(
+            uri,
+            projection,
+            selection,
+            selectionArgs,
+            null
+        )?.use { cursor ->
+            if (cursor.moveToFirst()) {
+                val valueColumnIndex = cursor.getColumnIndexOrThrow("value")
+                val value = cursor.getString(valueColumnIndex)
+                backHostMode = value == "1"
+            }
+            cursor.close()
+        }
+
+        Log.d(TAG, "BackHostModeFlag : $backHostMode")
+        return backHostMode
     }
 
     private fun addDeviceToUsbDeviceList() {
@@ -1360,6 +1388,12 @@ class BiometriaUrovoActivity : AppCompatActivity() {
         return result
     }
 
+
+    private fun verifyBackHostMode(context: Context) {
+        if(!getBackHostModeFlag(context)) {
+            showSimpleAlert(Constants.CONFIG_BACK_HOST_MODE)
+        }
+    }
 
     private fun verifyFingerBioValidate(dedo: Int) {
         when (dedo) {

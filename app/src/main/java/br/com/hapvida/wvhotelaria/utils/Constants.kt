@@ -43,5 +43,6 @@ class Constants private constructor() {
         const val IGNORAR_MASCARA = "N"
         const val IMG_QUALITY_PERSIST = 50
         const val ANGULO = 30
+        const val CONFIG_BACK_HOST_MODE = "Para usar a biometria, ative o Back Host Mode em Configurações > Docking Station."
     }
 }
