@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Bitmap
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
@@ -44,7 +43,6 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var updateManager: UpdateManager
     private lateinit var deviceIdentifier: DeviceIdentifier
-
 
     private var connect: Boolean = false
     private var urlBase: String? = null
