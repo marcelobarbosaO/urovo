@@ -3,7 +3,7 @@ package br.com.hapvida.wvhotelaria.urovo;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-import com.suprema.util.Logger;
+import com.biominiseries.util.Logger;
 
 import java.util.Set;
 

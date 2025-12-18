@@ -47,16 +47,6 @@ import br.com.hapvida.wvhotelaria.utils.NetworkUtils
 import br.com.hapvida.wvhotelaria.utils.Settings
 import br.com.hapvida.wvhotelaria.utils.SharedPreference
 import br.com.hapvida.wvhotelaria.utils.StatusCode
-import com.suprema.BioMiniFactory
-import com.suprema.CaptureResponder
-import com.suprema.IBioMiniDevice
-import com.suprema.IBioMiniDevice.CaptureOption
-import com.suprema.IBioMiniDevice.FingerState
-import com.suprema.IBioMiniDevice.FpQualityMode
-import com.suprema.IBioMiniDevice.TemplateData
-import com.suprema.IBioMiniDevice.TransferMode
-import com.suprema.IUsbEventHandler.DeviceChangeEvent
-import com.suprema.util.Logger
 import okhttp3.OkHttpClient
 import java.io.File
 import java.io.FileOutputStream
@@ -71,6 +61,11 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import java.util.concurrent.TimeUnit
 import br.com.hapvida.wvhotelaria.utils.BancoEnv
 import android.net.Uri
+import com.biominiseries.BioMiniFactory
+import com.biominiseries.CaptureResponder
+import com.biominiseries.IBioMiniDevice
+import com.biominiseries.IUsbEventHandler
+import com.biominiseries.util.Logger
 
 @Suppress("DEPRECATED_IDENTITY_EQUALS")
 class BiometriaUrovoActivity : AppCompatActivity() {
@@ -88,16 +83,16 @@ class BiometriaUrovoActivity : AppCompatActivity() {
     private var mUsbDevice: UsbDevice? = null
 
     private var mWakeLock: WakeLock? = null
-    private val mCaptureOption = CaptureOption()
+    private val mCaptureOption = IBioMiniDevice.CaptureOption()
     private val mUsers: ArrayList<UserData> = ArrayList()
     private var mDetect_core = 0
     private var mTemplateQualityEx = 0
     private var mUserName = ""
     private var mEncyptKey: String? = ""
 
-    private var mTemplateData: TemplateData? = null
+    private var mTemplateData: IBioMiniDevice.TemplateData? = null
     private val mCaptureImage: Bitmap? = null
-    private var mTransferMode: TransferMode? = null
+    private var mTransferMode: IBioMiniDevice.TransferMode? = null
     private var mCaptureStartTime: Long = 0
     private var isAbortCapturing = false
 
@@ -594,16 +589,16 @@ class BiometriaUrovoActivity : AppCompatActivity() {
 
     private var mCaptureCallBack: CaptureResponder = object : CaptureResponder() {
 
-        override fun onCapture(context: Any, fingerState: FingerState) {
+        override fun onCapture(context: Any, fingerState: IBioMiniDevice.FingerState) {
             super.onCapture(context, fingerState)
         }
 
         override fun onCaptureEx(
             context: Any,
-            option: CaptureOption,
+            option: IBioMiniDevice.CaptureOption,
             capturedImage: Bitmap,
-            capturedTemplate: TemplateData?,
-            fingerState: FingerState,
+            capturedTemplate: IBioMiniDevice.TemplateData?,
+            fingerState: IBioMiniDevice.FingerState,
         ): Boolean {
             // Log.d(TAG, "onCaptureEx()  : " + mCaptureOption.captureFuntion.toString())
             // Log.d(TAG,"onCaptureEx()  TemplateData is not null!")
@@ -674,7 +669,7 @@ class BiometriaUrovoActivity : AppCompatActivity() {
             if (mCurrentDevice != null) {
                 val imageData = mCurrentDevice!!.captureImageAsRAW_8
                 if (imageData != null) {
-                    val mode = FpQualityMode.NQS_MODE_DEFAULT
+                    val mode = IBioMiniDevice.FpQualityMode.NQS_MODE_DEFAULT
                     val fpquality = mCurrentDevice!!.getFPQuality(
                         imageData,
                         mCurrentDevice!!.imageWidth,
@@ -749,7 +744,7 @@ class BiometriaUrovoActivity : AppCompatActivity() {
         Log.d(TAG,"createBioMiniDevice() new BioMiniFactory( )")
         mBioMiniFactory = object : BioMiniFactory(mContext, mUsbManager) {
             // for android sample
-            override fun onDeviceChange(event: DeviceChangeEvent, dev: Any) {
+            override fun onDeviceChange(event: IUsbEventHandler.DeviceChangeEvent, dev: Any) {
                 Log.d(TAG,"onDeviceChange : $event")
                 handleDevChange(event, dev)
             }
@@ -810,7 +805,7 @@ class BiometriaUrovoActivity : AppCompatActivity() {
         // mBioMiniFactory.setTransferMode(IBioMiniDevice.TransferMode.MODE2);
     }
 
-    private fun handleDevChange(event: DeviceChangeEvent, dev: Any) {
+    private fun handleDevChange(event: IUsbEventHandler.DeviceChangeEvent, dev: Any) {
         Log.d(TAG, "START! <handleDevChange>")
     }
 
@@ -1369,9 +1364,9 @@ class BiometriaUrovoActivity : AppCompatActivity() {
         var result = 0
 
         mTransferMode = if (value) {
-            TransferMode.MODE2
+            IBioMiniDevice.TransferMode.MODE2
         } else {
-            TransferMode.MODE1
+            IBioMiniDevice.TransferMode.MODE1
         }
 
         result = mBioMiniFactory!!.setTransferMode(mTransferMode)

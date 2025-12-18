@@ -19,7 +19,7 @@ android {
         targetSdk 30
         // multiDexEnabled true
         versionCode 3
-        versionName "2.5.0"
+        versionName "2.5.1"
         // versionName getAppVersion()
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
