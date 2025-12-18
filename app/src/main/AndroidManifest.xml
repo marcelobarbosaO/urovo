@@ -21,9 +21,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
-    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
-    <uses-permission android:name="android.permission.WAKE_LOCK"/>
-
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-feature android:name="android.hardware.camera.any" />
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
     <uses-feature android:name="android.hardware.usb.host" android:required="true" />
@@ -102,16 +101,6 @@
             <meta-data
                 android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
                 android:resource="@xml/device_filter_urovo" />
-        </activity>
-
-        <activity
-            android:name="br.com.hapvida.wvhotelaria.ui.BiometriaChainwayActivity"
-            android:exported="false"
-            android:label="Biometria C66"
-            android:parentActivityName="br.com.hapvida.wvhotelaria.ui.MainActivity"
-            android:screenOrientation="portrait"
-            tools:ignore="InnerclassSeparator,Instantiatable,LockedOrientationActivity">
-
         </activity>
 
         <activity
