@@ -16,8 +16,8 @@ class Settings private constructor() {
 
         fun getUrlBaseWebView(): String {
             return when (BANCO) {
-                BancoEnv.HOSPDESE.toString() -> { "file:///android_asset/index.html" } // playground
-                // BancoEnv.HOSPDESE.toString() -> { "https://ged-dsv.hapvida.com.br:8888/apex/hospital/f?p=220" }
+                // BancoEnv.HOSPDESE.toString() -> { "file:///android_asset/index.html" } // playground
+                BancoEnv.HOSPDESE.toString() -> { "https://ged-dsv.hapvida.com.br:8888/apex/hospital/f?p=220" }
                 BancoEnv.HOSPHOMO.toString() -> { "https://ged-homolog.hapvida.com.br:8888/apex/hospital/f?p=220" }
                 BancoEnv.HOSPPROD.toString() -> { "https://ged.hapvida.com.br:8888/apex/hospital/f?p=220" }
                 else -> { "https://ged.hapvida.com.br:8888/apex/hospital2/f?p=220" } // PSC
