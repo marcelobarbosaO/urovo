@@ -51,20 +51,11 @@ import kotlin.concurrent.withLock
 class BiometriaActivity : AppCompatActivity() {
 
     private var connect: Boolean = false
-//    private var nTentativas = 1
-//    private var quality: Int = 0
-//    private var cdPessoaOperadorTemplate: String? = null
-//    private var templateB64: String? = null
-//    private var dpTemplate: ByteArray? = null
-//    private var cdCarc: String? = ""
-//    private var listTemplateBio = ArrayList<ITemplate>()
+
     private var mFPScan: FPScan? = null
     private var usbHostCtx: UsbDeviceDataExchangeImpl? = null
     private var sharedPreference: SharedPreference? = null
-//    private var cdAtendimento: String? = null
-//    private var idOperador: String? = null
-//    private var cdSetor: String? = null
-//    private var cdPessoaOperador: String? = null
+
     private var url: String = ""
 
     // Dasdos de referência da Biometria Digital
