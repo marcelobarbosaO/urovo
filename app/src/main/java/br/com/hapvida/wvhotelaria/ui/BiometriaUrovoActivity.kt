@@ -9,10 +9,12 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.device.DeviceManager
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
@@ -21,14 +23,12 @@ import android.os.Message
 import android.os.PowerManager
 import android.os.PowerManager.WakeLock
 import android.os.SystemClock
-import android.provider.Settings as SettingsProvider
 import android.util.Base64
 import android.util.Log
 import android.view.View
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
-import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -42,30 +42,30 @@ import br.com.hapvida.wvhotelaria.model.CadastroOnlineBiometria
 import br.com.hapvida.wvhotelaria.model.response.ResponseBiometriaOnline
 import br.com.hapvida.wvhotelaria.urovo.DataStorage
 import br.com.hapvida.wvhotelaria.urovo.OtgUtils
+import br.com.hapvida.wvhotelaria.utils.BancoEnv
 import br.com.hapvida.wvhotelaria.utils.Constants
 import br.com.hapvida.wvhotelaria.utils.NetworkUtils
 import br.com.hapvida.wvhotelaria.utils.Settings
 import br.com.hapvida.wvhotelaria.utils.SharedPreference
 import br.com.hapvida.wvhotelaria.utils.StatusCode
-import okhttp3.OkHttpClient
-import java.io.File
-import java.io.FileOutputStream
-import java.io.IOException
-import java.text.SimpleDateFormat
-import java.util.Date
-import com.google.gson.Gson
-import com.google.gson.GsonBuilder
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
-import java.util.concurrent.TimeUnit
-import br.com.hapvida.wvhotelaria.utils.BancoEnv
-import android.net.Uri
 import com.biominiseries.BioMiniFactory
 import com.biominiseries.CaptureResponder
 import com.biominiseries.IBioMiniDevice
 import com.biominiseries.IUsbEventHandler
 import com.biominiseries.util.Logger
+import com.google.gson.Gson
+import com.google.gson.GsonBuilder
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.concurrent.TimeUnit
+import android.provider.Settings as SettingsProvider
 
 @Suppress("DEPRECATED_IDENTITY_EQUALS")
 class BiometriaUrovoActivity : AppCompatActivity() {
@@ -77,6 +77,7 @@ class BiometriaUrovoActivity : AppCompatActivity() {
 
     private var sharedPreference: SharedPreference? = null
 
+    private var mDeviceManager = DeviceManager()
     private var mBioMiniFactory: BioMiniFactory? = null
     private var mCurrentDevice: IBioMiniDevice? = null
     private var mUsbManager: UsbManager? = null
@@ -103,6 +104,7 @@ class BiometriaUrovoActivity : AppCompatActivity() {
     private var mCodigoPessoaHap: Long = 0L
     private var mDedo: Int = 0
     private var mPerfilSelecionado: String? = null
+    private var isReceiverRegistered = false
 
     companion object {
         private val TAG = BiometriaUrovoActivity::class.java.simpleName
@@ -132,19 +134,8 @@ class BiometriaUrovoActivity : AppCompatActivity() {
         var mImageWidth = 0
         var mImageHeight = 0
 
-        // var mUsbHostMode = true // TEMP
-
-        // private var mPixels: IntArray? = null
         private var mBitmapFP: Bitmap? = null
-        // private var mCanvas: Canvas? = null
-        // private var mPaint: Paint? = null
-
-        // private var SyncDir: File? = null
-
-        // private var mIsRunning: Boolean = false
-        // private var mIsPrefRefreshed: Boolean = false
         private var mIsParamInitiated: Boolean = false
-        // private var bHwLfdSupport: Boolean = false
 
         // Basic Event
         private const val BASE_EVENT: Int = 3000
@@ -161,33 +152,8 @@ class BiometriaUrovoActivity : AppCompatActivity() {
 
         private const val REQUEST_FILE_FORMAT = 1
 
-        // Menu Event
-        // private const val BASE_MENU_EVENT = 4000
-        // private const val FAST_MODE_MENU = BASE_MENU_EVENT + 1
-        // private const val CROP_MODE_MENU = BASE_MENU_EVENT + 2
-        // private const val SENSITIVITY_MENU = BASE_MENU_EVENT + 3
-        // private const val SECURITY_MENU = BASE_MENU_EVENT + 4
-        // private const val TIMEOUT_MENU = BASE_MENU_EVENT + 5
-        // private const val DEVICE_LFD_MENU = BASE_MENU_EVENT + 6
-        // private const val SW_LFD_MENU = BASE_MENU_EVENT + 7
-        // private const val Ext_Trigger_MENU = BASE_MENU_EVENT + 8
-        // private const val Auto_Sleep_MENU = BASE_MENU_EVENT + 9
-        // private const val Auto_Rotate_MENU = BASE_MENU_EVENT + 10
-        // private const val Detect_Core_MENU = BASE_MENU_EVENT + 11
-        // private const val Template_Quality_Ex_MENU = BASE_MENU_EVENT + 12
-        // private const val Firmware_Update_MENU = BASE_MENU_EVENT + 13
+        private const val FINGER_PATCH1_53S = "/sys/devices/virtual/pogo/pogo_pin/pogo_otg_mode" //finger
 
-        // File Browser Event
-        // private const val BASE_FILE_BROWSER_EVENT = 5000
-        // private const val FIRMWARE_UPDATE_EVENT = BASE_FILE_BROWSER_EVENT + 1
-        // private const val LFD_FROM_IMAGE_FILE_EVENT = BASE_FILE_BROWSER_EVENT + 2
-
-        // Device ID
-        // private const val BioMiniOC4 = 0x0406
-        // private const val BioMiniSlim = 0x0407
-        // private const val BioMiniSlim2 = 0x0408
-        // private const val BioMiniPlus2 = 0x0409
-        // private const val BioMiniSlimS = 0x0420
         private const val BioMiniSlim2S = 0x0421
         // private const val BioMiniSlim3 = 0x0460
         // private const val BioMiniSlim3HID = 0x0423
@@ -236,11 +202,10 @@ class BiometriaUrovoActivity : AppCompatActivity() {
             super.onBackPressed()
         }
 
-        if (mCurrentDevice == null) {
-            mScannerInfo!!.text = mContext.resources.getString(R.string.error_device_not_conneted)
-            setLogInTextView(mContext.resources.getString(R.string.error_device_not_conneted))
-            runOnUiThread { setUiClickable(false) }
-        }
+        // Initialize UI message with "Please wait" instead of "Not connected" error
+        mScannerInfo!!.text = mContext.resources.getString(R.string.update_msg_checking)
+        setLogInTextView(mContext.resources.getString(R.string.update_msg_checking))
+        runOnUiThread { setUiClickable(true) }
 
         verifyFingerBioValidate(mDedo)
         verifyBackHostMode(mContext)
@@ -248,15 +213,22 @@ class BiometriaUrovoActivity : AppCompatActivity() {
         mButtonScan!!.setOnClickListener {
             verificarConectividade()
             verifyBackHostMode(mContext)
+            
+            if (mCurrentDevice == null) {
+                Log.d(TAG, "mCurrentDevice is null, trying to re-identify...")
+                addDeviceToUsbDeviceList(showError = true)
+                return@setOnClickListener
+            }
+
             runOnUiThread { setUiClickable(false) }
-            if (mCurrentDevice!!.isCapturing) {
+            if (mCurrentDevice != null && mCurrentDevice!!.isCapturing) {
                 val err = mContext.resources.getString(R.string.error_other_capture_runnging)
                 setLogInTextView(err)
                 runOnUiThread { setUiClickable(false) }
-                // return@setOnClickListener
             }
 
             // Log.d(TAG, "START! <mButtonScan>")
+
             doSinlgeCapture()
         }
 
@@ -267,39 +239,35 @@ class BiometriaUrovoActivity : AppCompatActivity() {
         }
 
         initUsbListener()
-        addDeviceToUsbDeviceList()
+        controlPower(true)
+        // Give it a small delay before checking for device, as power-on might take a moment
+        mHandler.sendEmptyMessageDelayed(ADD_DEVICE, 500)
     }
 
     override fun onPostResume() {
         super.onPostResume()
         Log.d(TAG, "onPostResume()")
-        if (!mWakeLock!!.isHeld) mWakeLock!!.acquire()
+        if (mWakeLock != null && !mWakeLock!!.isHeld) mWakeLock!!.acquire(10*60*1000L /*10 minutes*/)
     }
 
     override fun onResume() {
         super.onResume();
         Log.d(TAG,"onResume()")
+
+        // addDeviceToUsbDeviceList() // Movido para onCreate e tratado via Receiver
+        
+        // Prevent the module from being unable to connect due to power-off caused by other applications and failure to perform power-on.
+        // Only call controlPower if we don't have a device yet or if it's disconnected
+        if (mCurrentDevice == null && mUsbDevice == null) {
+            controlPower(true)
+        }
     }
 
     override fun onPause() {
         super.onPause()
         Log.d(TAG, "onPause()")
-        if (mWakeLock!!.isHeld) mWakeLock!!.release()
-    }
-
-    override fun onStop() {
-        super.onStop()
-        Log.d(TAG, "onStop()")
-        if (mWakeLock!!.isHeld) mWakeLock!!.release()
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        Log.d(TAG, "onDestroy()")
-
-        // OtgUtils.setPOGOPINEnable(false);
-
-        var result = 0
+        if (mWakeLock != null && mWakeLock!!.isHeld) mWakeLock!!.release()
+        
         if (mCurrentDevice != null) {
             if (mCurrentDevice!!.isCapturing) {
                 doAbortCapture()
@@ -308,17 +276,47 @@ class BiometriaUrovoActivity : AppCompatActivity() {
                 }
             }
         }
-        if (mBioMiniFactory != null) {
-            if (mUsbDevice != null) result = mBioMiniFactory!!.removeDevice(mUsbDevice)
 
-            if (result == IBioMiniDevice.ErrorCode.OK.value() || result == IBioMiniDevice.ErrorCode.ERR_NO_DEVICE.value()) {
-                mBioMiniFactory!!.close()
-                mContext.unregisterReceiver(mUsbReceiver)
-                mUsbDevice = null
-                mCurrentDevice = null
+        // Removido o fechamento do factory e limpeza do device aqui para evitar perder estado no diálogo de permissão
+        /*
+        if (mBioMiniFactory != null) {
+            if (mUsbDevice != null) mBioMiniFactory!!.removeDevice(mUsbDevice)
+            mBioMiniFactory!!.close()
+            mUsbDevice = null
+            mCurrentDevice = null
+        }
+        
+        unregisterUsbReceiver()
+        */
+    }
+
+    override fun onStop() {
+        super.onStop()
+        Log.d(TAG, "onStop()")
+        if (mWakeLock != null && mWakeLock!!.isHeld) mWakeLock!!.release()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        Log.d(TAG, "onDestroy()")
+
+        if (mCurrentDevice != null) {
+            if (mCurrentDevice!!.isCapturing) {
+                doAbortCapture()
+                while (mCurrentDevice!!.isCapturing) {
+                    SystemClock.sleep(10)
+                }
             }
         }
 
+        if (mBioMiniFactory != null) {
+            if (mUsbDevice != null) mBioMiniFactory!!.removeDevice(mUsbDevice)
+            mBioMiniFactory!!.close()
+            mUsbDevice = null
+            mCurrentDevice = null
+        }
+
+        unregisterUsbReceiver()
     }
 
     override fun onRequestPermissionsResult(
@@ -357,7 +355,9 @@ class BiometriaUrovoActivity : AppCompatActivity() {
 
                 REQUEST_USB_PERMISSION -> {
                     Log.d(TAG, "REQUEST_USB_PERMISSION")
-                    mPermissionIntent = PendingIntent.getBroadcast(mContext, 0, Intent(ACTION_USB_PERMISSION), 0)
+                    val intent = Intent(ACTION_USB_PERMISSION)
+                    intent.setPackage(mContext.packageName)
+                    mPermissionIntent = PendingIntent.getBroadcast(mContext, 0, intent, getPendingIntentFlags())
                     mUsbManager!!.requestPermission(mUsbDevice, mPermissionIntent)
                 }
 
@@ -372,7 +372,7 @@ class BiometriaUrovoActivity : AppCompatActivity() {
 
                 ADD_DEVICE -> {
                     Log.d(TAG, "ADD_DEVICE")
-                    addDeviceToUsbDeviceList()
+                    addDeviceToUsbDeviceList(showError = false)
                 }
 
                 CLEAR_VIEW_FOR_CAPTURE -> {
@@ -387,7 +387,6 @@ class BiometriaUrovoActivity : AppCompatActivity() {
 
                 MAKE_TOAST -> {
                     Log.d(TAG, "MAKE_TOAST : " + msg.obj)
-                    showToast(msg.obj.toString())
                 }
 
                 SHOW_CAPTURE_IMAGE_DEVICE -> {
@@ -399,6 +398,23 @@ class BiometriaUrovoActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    private fun getPendingIntentFlags(): Int {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        } else {
+            PendingIntent.FLAG_UPDATE_CURRENT
+        }
+    }
+
+    fun controlPower(enable: Boolean) {
+        mDeviceManager.setSettingProperty(
+            "File-$FINGER_PATCH1_53S",
+            if (enable) "2" else "0"
+        )
     }
 
     fun getBackHostModeFlag(context: Context): Boolean {
@@ -427,18 +443,24 @@ class BiometriaUrovoActivity : AppCompatActivity() {
         return backHostMode
     }
 
-    private fun addDeviceToUsbDeviceList() {
-        Log.d(TAG, "START!")
+    private fun addDeviceToUsbDeviceList(showError: Boolean = false) {
+        Log.d(TAG, "START! (showError=$showError)")
         if (mUsbManager == null) {
             Log.d(TAG, "mUsbManager is null")
-            return
+            mUsbManager = getSystemService(USB_SERVICE) as UsbManager
         }
-        if (mUsbDevice != null) {
-            Log.d(TAG, "usbdevice is not null!")
+        
+        // Se mUsbDevice não é nulo e já tem permissão, não precisamos fazer nada
+        if (mUsbDevice != null && mUsbManager!!.hasPermission(mUsbDevice)) {
+            Log.d(TAG, "usbdevice is already set and has permission!")
+            if (mCurrentDevice == null) {
+                mHandler.sendEmptyMessage(ACTIVATE_USB_DEVICE)
+            }
             return
         }
 
         val deviceList = mUsbManager!!.deviceList
+        var found = false
         val deviceIter: Iterator<UsbDevice> = deviceList.values.iterator()
         while (deviceIter.hasNext()) {
             val device = deviceIter.next()
@@ -446,6 +468,7 @@ class BiometriaUrovoActivity : AppCompatActivity() {
             if (device.vendorId == 0x16d1) {
                 Log.d(TAG, "found suprema usb device")
                 mUsbDevice = device
+                found = true
                 if (!mUsbManager!!.hasPermission(mUsbDevice)) {
                     Log.d(TAG, "This device need to Usb Permission!")
                     mHandler.sendEmptyMessage(REQUEST_USB_PERMISSION)
@@ -455,6 +478,16 @@ class BiometriaUrovoActivity : AppCompatActivity() {
                 }
             } else {
                 Log.d(TAG,"This device is not suprema device!  : " + device.vendorId)
+            }
+        }
+
+        if (!found) {
+            Log.d(TAG, "No Suprema device found in current USB list")
+            if (showError) {
+                runOnUiThread {
+                    mScannerInfo!!.text = mContext.resources.getString(R.string.error_device_not_conneted)
+                    setLogInTextView(mContext.resources.getString(R.string.error_device_not_conneted))
+                }
             }
         }
     }
@@ -533,51 +566,93 @@ class BiometriaUrovoActivity : AppCompatActivity() {
 
     @SuppressLint("UnspecifiedRegisterReceiverFlag")
     private fun initUsbListener() {
-        Log.e(TAG, "initUsbListener() ")
-        val pi = PendingIntent.getBroadcast(mContext, 0, Intent(ACTION_USB_PERMISSION), 0)
-        mContext.registerReceiver(mUsbReceiver, IntentFilter(ACTION_USB_PERMISSION))
-        val attachfilter = IntentFilter(UsbManager.ACTION_USB_DEVICE_ATTACHED)
-        mContext.registerReceiver(mUsbReceiver, attachfilter)
-        val detachfilter = IntentFilter(UsbManager.ACTION_USB_DEVICE_DETACHED)
-        mContext.registerReceiver(mUsbReceiver, detachfilter)
+        if (isReceiverRegistered) return
+
+        Log.d(TAG, "initUsbListener(): Registering USB receiver")
+
+        val filter = IntentFilter().apply {
+            addAction(ACTION_USB_PERMISSION)
+            addAction(UsbManager.ACTION_USB_DEVICE_ATTACHED)
+            addAction(UsbManager.ACTION_USB_DEVICE_DETACHED)
+        }
+
+        // Android 14 (API 34) requires RECEIVER_EXPORTED or RECEIVER_NOT_EXPORTED
+        // for receivers registered in code.
+        val listenFlags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            RECEIVER_EXPORTED
+        } else {
+            0
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            mContext.registerReceiver(mUsbReceiver, filter, listenFlags)
+        } else {
+            mContext.registerReceiver(mUsbReceiver, filter)
+        }
+        isReceiverRegistered = true
+    }
+
+    private fun unregisterUsbReceiver() {
+        if (isReceiverRegistered) {
+            try {
+                mContext.unregisterReceiver(mUsbReceiver)
+            } catch (e: Exception) {
+                Log.e(TAG, "Error unregistering receiver", e)
+            }
+            isReceiverRegistered = false
+        }
     }
 
     private var ACTION_USB_STRING = ""
 
     private val mUsbReceiver: BroadcastReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            val action = intent.action
-            when (action) {
-                ACTION_USB_PERMISSION -> if (ACTION_USB_STRING != action) {
+            when (val action = intent.action) {
+                ACTION_USB_PERMISSION -> {
                     ACTION_USB_STRING = action
-                    Log.e(TAG, "mUsbReceiver——ACTION_USB_PERMISSION!")
+                    Log.d(TAG, "mUsbReceiver——ACTION_USB_PERMISSION!")
                     val hasUsbPermission =
                         intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false)
-                    if (hasUsbPermission && mUsbDevice != null) {
-                        Log.d(TAG, mUsbDevice!!.deviceName + " is acquire the usb permission. activate this device.")
-                        mHandler.sendEmptyMessage(ACTIVATE_USB_DEVICE)
+                    
+                    Log.d(TAG, "Permission granted: $hasUsbPermission")
+                    
+                    val device: UsbDevice? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        intent.getParcelableExtra(UsbManager.EXTRA_DEVICE, UsbDevice::class.java)
                     } else {
-                        Log.d(TAG, "USB permission is not granted!")
+                        @Suppress("DEPRECATION")
+                        intent.getParcelableExtra(UsbManager.EXTRA_DEVICE)
+                    }
+
+                    if (hasUsbPermission) {
+                        val deviceToActivate = device ?: mUsbDevice
+                        if (deviceToActivate != null) {
+                            mUsbDevice = deviceToActivate
+                            Log.d(TAG, "${mUsbDevice!!.deviceName} has USB permission. Activating...")
+                            mHandler.sendEmptyMessage(ACTIVATE_USB_DEVICE)
+                        } else {
+                            Log.e(TAG, "USB permission granted but UsbDevice is null!")
+                        }
+                    } else {
+                        Log.e(TAG, "USB permission denied by user or system.")
+                        runOnUiThread {
+                            setLogInTextView(mContext.resources.getString(R.string.strPermissionDeny))
+                        }
                     }
                 }
 
                 UsbManager.ACTION_USB_DEVICE_ATTACHED -> {
-                    Log.e(TAG, "mUsbReceiver——ACTION_USB_DEVICE_ATTACHED!")
-                    if (ACTION_USB_STRING != action) {
-                        ACTION_USB_STRING = action
-                        addDeviceToUsbDeviceList()
-                    }
+                    Log.d(TAG, "mUsbReceiver——ACTION_USB_DEVICE_ATTACHED!")
+                    // ACTION_USB_STRING = action
+                    addDeviceToUsbDeviceList(showError = false)
                 }
 
                 UsbManager.ACTION_USB_DEVICE_DETACHED -> {
                     Log.d(TAG, "mUsbReceiver——ACTION_USB_DEVICE_DETACHED")
-                    if (ACTION_USB_STRING != action) {
-                        ACTION_USB_STRING = action
-                        mScannerInfo!!.text = resources.getString(R.string.usb_detached)
-                        setLogInTextView(resources.getString(R.string.usb_detached))
-                        runOnUiThread { setUiClickable(false) }
-                        removeDevice()
-                    }
+                    // ACTION_USB_STRING = action
+                    mScannerInfo!!.text = resources.getString(R.string.usb_detached)
+                    setLogInTextView(resources.getString(R.string.usb_detached))
+                    runOnUiThread { setUiClickable(false) }
+                    removeDevice()
                 }
 
                 else -> {
@@ -852,10 +927,10 @@ class BiometriaUrovoActivity : AppCompatActivity() {
         mCaptureOption.captureFuntion = IBioMiniDevice.CaptureFuntion.CAPTURE_SINGLE
         mCaptureOption.extractParam.captureTemplate = true
         cleareViewForCapture()
-        mScannerInfo!!.text = mCurrentDevice!!.deviceInfo.deviceName
-        setLogInTextView(resources.getString(R.string.toast_viewpager_capturing))
         if (mCurrentDevice != null) {
-            val result = mCurrentDevice!!.captureSingle(
+            mScannerInfo!!.text = mCurrentDevice!!.deviceInfo.deviceName
+            setLogInTextView(resources.getString(R.string.toast_viewpager_capturing))
+            mCurrentDevice!!.captureSingle(
                 mCaptureOption,
                 mCaptureCallBack,
                 true
@@ -864,14 +939,13 @@ class BiometriaUrovoActivity : AppCompatActivity() {
     }
 
     private fun doCapturePreview() {
-        var result = 0
         mTemplateData = null
         mCaptureOption.extractParam.captureTemplate = false
         mCaptureOption.captureFuntion = IBioMiniDevice.CaptureFuntion.START_CAPTURING
         cleareViewForCapture()
         setLogInTextView(resources.getString(R.string.toast_viewpager_capturing))
         if (mCurrentDevice != null) {
-            result = mCurrentDevice!!.startCapturing(
+            val result = mCurrentDevice!!.startCapturing(
                 mCaptureOption,
                 mCaptureCallBack
             )
@@ -909,13 +983,6 @@ class BiometriaUrovoActivity : AppCompatActivity() {
                     return@Runnable
                 }
                 val result = mCurrentDevice!!.abortCapturing()
-                val nRetryCount = 0
-                /*
-                while (mCurrentDevice != null && mCurrentDevice.isCapturing()) {
-                    SystemClock.sleep(10);
-                    nRetryCount++;
-                }
-                */
                 // Log.d(TAG, "Run: abortCapturing : $result")
                 if (result == 0) {
                     if (mCaptureOption.captureFuntion != IBioMiniDevice.CaptureFuntion.NONE) setLogInTextView(
@@ -926,16 +993,6 @@ class BiometriaUrovoActivity : AppCompatActivity() {
                     runOnUiThread { setUiClickable() }
                     isAbortCapturing = false
                 } else {
-                    /*
-                    if(mCurrentDevice.isCapturing() == false && IBioMiniDevice.ErrorCode.CTRL_ERR_CAPTURE_IS_NOT_RUNNING.value() == result)
-                    {
-                        setLogInTextView("Capture Function is already aborted.");
-                        mCaptureOption.captureFuntion = IBioMiniDevice.CaptureFuntion.NONE;
-                        mViewPager.setUserInputEnabled(true);
-                        isAbortCapturing = false;
-                    }
-                    else
-                    */
                     if (result == IBioMiniDevice.ErrorCode.ERR_CAPTURE_ABORTING.value()) {
                         setLogInTextView("abortCapture is still running.")
                     } else setLogInTextView("abort capture fail!")
@@ -947,9 +1004,6 @@ class BiometriaUrovoActivity : AppCompatActivity() {
     private fun doExportBmp() {
         if (mCurrentDevice != null) {
             val bmp = mCurrentDevice!!.captureImageAsBmp
-
-            val imageEncoded: String = encodeImageToBase64(bmp)
-            val lineBreakRemover: String = replaceLineBreak(imageEncoded)
 
             if (bmp == null) {
                 // Log.d(TAG, "<<ERROR>> Cannot get BMP buffer")
@@ -975,9 +1029,6 @@ class BiometriaUrovoActivity : AppCompatActivity() {
             val _width = mCurrentDevice!!.imageWidth
             val _height = mCurrentDevice!!.imageHeight
             val wsq = mCurrentDevice!!.getCaptureImageAsWsq(_width, _height, 3.5f, 0 /* 0 or 180 */)
-
-            val imageEncoded: String = encodeImageToBase64(wsq)
-            val lineBreakRemover: String = replaceLineBreak(imageEncoded)
 
             if (wsq == null) {
                 // Log.d(TAG, "<<ERROR>> Cannot get WSQ buffer")
@@ -1261,6 +1312,8 @@ class BiometriaUrovoActivity : AppCompatActivity() {
     private fun setParameterToDevice(paramName: String, value: Int, bInit: Boolean): Int {
         var result = -1
         Log.d(TAG, "paramName : $paramName value : $value")
+        if (mCurrentDevice == null) return result
+        
         when (paramName) {
             "pref_sensitivity" -> result = mCurrentDevice!!.setParameter(
                 IBioMiniDevice.Parameter(IBioMiniDevice.ParameterType.SENSITIVITY, value.toLong())
@@ -1362,6 +1415,7 @@ class BiometriaUrovoActivity : AppCompatActivity() {
     private fun setTransferMode(value: Boolean, prefchanged: Boolean): Int {
         // Log.d(TAG, "setTransferMode : $_value prefchanged : $prefchanged")
         var result = 0
+        if (mBioMiniFactory == null) return -1
 
         mTransferMode = if (value) {
             IBioMiniDevice.TransferMode.MODE2
@@ -1584,10 +1638,6 @@ class BiometriaUrovoActivity : AppCompatActivity() {
             }
         }
         return result
-    }
-
-    private fun showToast(msg: String) {
-        Toast.makeText(mContext, msg, Toast.LENGTH_SHORT).show();
     }
 
     private fun showSimpleAlert(msg: String) {

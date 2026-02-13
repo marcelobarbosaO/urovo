@@ -800,7 +800,7 @@
     <string name="b14443_msg_cmd_data">Command returns data</string>
     <string name="title_activity_to_service_page">ToServicePageActivity</string>
     <string name="update_msg_unmount">Unable to download the installation file, please check the SD card is mounted</string>
-    <string name="update_msg_checking">Please wait...</string>
+    <string name="update_msg_checking">Em caso de demora no carregamento, clique no botão “Carregar”.</string>
     <string name="update_msg_diag_title">Message</string>
     <string name="update_msg_curr_new">You currently have is the latest version</string>
     <string name="update_msg_version_info_fail">Unable to get updated version information</string>

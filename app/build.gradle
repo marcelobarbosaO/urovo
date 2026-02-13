@@ -10,7 +10,7 @@ plugins {
 android {
     flavorDimensions "environment"
     //noinspection GradleDependency
-    compileSdk 30
+    compileSdk 33
 
     defaultConfig {
         applicationId "br.com.hapvida.wvhotelaria"
@@ -18,8 +18,8 @@ android {
         //noinspection ExpiredTargetSdkVersion
         targetSdk 30
         // multiDexEnabled true
-        versionCode 3
-        versionName "2.5.1"
+        versionCode 5
+        versionName "2.5.3"
         // versionName getAppVersion()
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
